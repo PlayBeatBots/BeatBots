@@ -57,13 +57,33 @@
   // the clan's own sounds come from its Beat Battle track; melodic tracks pick an instrument
   const CLAN_SONG = Object.fromEntries(PB.SONGS.map((s) => [s.clan, s]));
   const INSTRUMENTS = {
-    bass: { kit: 'Clan bass', '808': '808', reese: 'Reese', sub: 'Sub sine' },
-    chords: { kit: 'Clan keys', piano: 'Upright piano', vibes: 'Vibes', power: 'Power chords', pad: 'Synth pad' },
-    pad: { pad: 'Synth pad', vibes: 'Vibes swell', piano: 'Piano' },
-    lead: { kit: 'Clan lead', pluck: 'Pluck synth', horn: 'Horn stab', vibes: 'Vibes', piano: 'Piano', siren: 'Dub siren' },
+    bass: { kit: 'Clan bass', '808': '808', ebass: 'Finger bass', dubbass: 'Dub bass', below: 'Deep mono', ignitor: 'Grit bass', reese: 'Reese', sub: 'Sub sine' },
+    chords: { kit: 'Clan keys', ep: 'E-piano', moon: 'Moon piano', lofi: 'Lo-fi piano', organ: 'Skank organ', piano: 'Upright piano', vibes: 'Vibes', obvibes: 'Synth vibes', stabs: 'Brass stabs', power: 'Power chords' },
+    pad: { kit: 'Clan pad', warmth: 'Warmth', glow: 'Morning glow', darkpad: 'Dark future', waste: 'Wasteland', fissures: 'Fissures', pad: 'Synth pad' },
+    lead: { kit: 'Clan lead', sawpluck: 'Saw pluck', formant: 'Formant lead', rocklead: 'Unison lead', supersaw: 'Super saw', horns: 'Horn section', stabs: 'Brass stabs', pluck: 'Pluck synth', siren: 'Dub siren', vibes: 'Vibes' },
   };
   const INST_SPECS = {
-    '808': { b: 'bboy/bass_808.wav', root: 31.31, g: 0.72 },
+    '808': { b: 'bboy/bass_808.wav', root: 31, g: 0.66 },
+    ebass: { m: 'obx_ebass', mono: true, g: 0.8, rel: 0.08 },
+    dubbass: { m: 'obx_dubbass', mono: true, g: 1.0, rel: 0.08 },
+    below: { m: 'obx_below', mono: true, g: 0.62, rel: 0.1 },
+    ignitor: { m: 'obx_ignitor', mono: true, g: 0.62, rel: 0.06 },
+    ep: { m: 'obx_ep', g: 0.36, rev: 0.2, rel: 0.35 },
+    moon: { m: 'obx_moon', g: 0.4, rev: 0.28, rel: 0.45 },
+    lofi: { m: 'obx_lofi', g: 0.34, rev: 0.2, rel: 0.3 },
+    organ: { m: 'obx_organ', g: 0.34, rev: 0.22, rel: 0.08 },
+    obvibes: { m: 'obx_obvibes', g: 0.42, rev: 0.3, rel: 0.5 },
+    stabs: { m: 'obx_stabs', g: 0.5, rev: 0.18, rel: 0.1 },
+    horns: { m: 'obx_horns', g: 0.55, rev: 0.25, rel: 0.12 },
+    warmth: { m: 'obx_warmth', g: 0.6, rev: 0.3, rel: 0.9 },
+    glow: { m: 'obx_glow', g: 0.5, rev: 0.3, rel: 0.9 },
+    darkpad: { m: 'obx_darkpad', g: 0.45, rev: 0.3, rel: 0.9 },
+    waste: { m: 'obx_waste', g: 0.55, rev: 0.3, rel: 0.9 },
+    fissures: { m: 'obx_fissures', g: 0.6, rev: 0.3, rel: 0.9 },
+    sawpluck: { m: 'obx_sawpluck', g: 0.36, dly: 0.25, rev: 0.12, rel: 0.12 },
+    formant: { m: 'obx_formant', g: 0.36, dly: 0.2, rev: 0.15, rel: 0.15 },
+    rocklead: { m: 'obx_rocklead', g: 0.36, rev: 0.15, rel: 0.12 },
+    supersaw: { m: 'obx_supersaw', g: 0.3, rev: 0.2, rel: 0.15 },
     reese: { syn: 'reese', g: 0.42, wobble: 0, cutoff: 520, drive: 3 },
     sub: { syn: 'sub', g: 0.62 },
     piano: { m: 'piano', g: 0.24, rev: 0.22, rel: 0.3 },
@@ -74,7 +94,8 @@
     horn: { m: 'horn', g: 0.4, rev: 0.2, rel: 0.12 },
     siren: { syn: 'siren', g: 0.22, dly: 0.5, rev: 0.25 },
   };
-  const LEAD_DEFAULT = { bboy: 'horn', dub: 'siren', alchemist: 'horn', industrial: 'pluck', biomech: 'vibes' };
+  const LEAD_DEFAULT = { bboy: 'stabs', dub: 'siren', alchemist: 'horns', industrial: 'rocklead', biomech: 'formant' };
+  const PAD_DEFAULT = { bboy: 'warmth', dub: 'darkpad', alchemist: 'glow', industrial: 'waste', biomech: 'fissures' };
   const CLAN_KEY = { bboy: [9, 'Minor'], dub: [7, 'Minor'], alchemist: [5, 'Major'], industrial: [2, 'Phrygian'], biomech: [2, 'Dorian'] };
   const CLAN_SHORT = { bboy: 'B-BOYS', dub: 'DUB OPS', alchemist: 'ALCHEMISTS', industrial: 'MECHA', biomech: 'BIOMECHS' };
 
@@ -103,7 +124,7 @@
       v: 2, kit: clan, bpm: sg.bpmLabel ? sg.bpm * 2 > 160 ? sg.bpm : sg.bpm : sg.bpm, swing: sg.swing || 0, root, scale, chromatic: false,
       bank: 0, chain: false,
       tracks: Object.fromEntries(TRACKS.map((t) => [t.id, { on: true, lock: false, vol: 0.85, res: t.res }])),
-      inst: { bass: 'kit', chords: 'kit', pad: 'pad', lead: 'kit' },
+      inst: { bass: 'kit', chords: 'kit', pad: 'kit', lead: 'kit' },
       fx: { div: 0.75, fb: 0.35, dly: 0.22, rev: 2.2, revMix: 0.3, comp: 0.35 },
       banks: [blankBank(), blankBank(), blankBank(), blankBank()],
       name: 'My Beat',
@@ -231,7 +252,7 @@
 .st{--void:#03050C;--panel:#0A1124;--panel2:#0D1630;--line:#18264A;--line2:#24396B;--cyan:#00E5FF;--blue:#2F7BFF;--mag:#FF2BD6;--pink:#FF5FA2;--amber:#FFB020;--ok:#3CFFB4;--text:#DCE6FF;--mute:#7F8DB5;--dim:#4A5880;
  --h:'Chakra Petch',ui-sans-serif,system-ui,sans-serif;--m:'JetBrains Mono',ui-monospace,Menlo,monospace;color:var(--text);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;gap:12px}
 .st *{box-sizing:border-box}
-.st button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:where(.st) button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .st-card{position:relative;padding:1px;background:linear-gradient(150deg,var(--line2),var(--line) 45%,rgba(0,229,255,.35));clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
 .st-card>.in{background:linear-gradient(180deg,var(--panel2),var(--panel));padding:12px;clip-path:inherit}
 .st-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -254,9 +275,9 @@
 .st-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .st-head h3{font:700 16px/1 var(--h);letter-spacing:.14em;margin:0}
 .st-grid{display:flex;flex-direction:column;gap:5px}
-.st-tr{display:grid;grid-template-columns:118px 1fr;gap:8px;align-items:center}
+.st-tr{display:grid;grid-template-columns:126px 1fr;gap:8px;align-items:center}
 .st-tr .ctl{display:flex;align-items:center;gap:4px;min-width:0}
-.st-tr .nm{font:700 10.5px/1 var(--m);letter-spacing:.06em;color:var(--mute);width:48px;text-align:left;padding:6px 0;white-space:nowrap;overflow:hidden}
+.st-tr .nm{font:700 10.5px/1 var(--m);letter-spacing:.04em;color:var(--mute);width:56px;text-align:left;padding:6px 0;white-space:nowrap;overflow:hidden}
 .st-tr.arm .nm{color:var(--cyan)}
 .st-tr .ic{width:22px;height:26px;display:grid;place-items:center;font:700 9px/1 var(--m);border:1px solid var(--line2);color:var(--dim)}
 .st-tr .ic.on{color:var(--ok);border-color:rgba(60,255,180,.5)}
@@ -303,7 +324,9 @@
 .st-name{font:600 13px/1 var(--m);background:#020409;color:var(--text);border:1px solid var(--line2);padding:10px;min-width:0;flex:1}
 @media (max-width:640px){
  .st-tr{grid-template-columns:92px 1fr;gap:5px}
- .st-tr .nm{width:40px;font-size:9.5px}
+ .st-tr .nm{width:44px;font-size:9px;letter-spacing:0}
+ .st-name{flex-basis:100%}
+ .st-send{flex:1}
  .st-tr .ic{width:18px;height:24px}
  .st-tr .ic.rs,.st-tr .ic.dice{display:none}
  .st-c{height:26px;font-size:7.5px}
@@ -324,7 +347,7 @@
       this.trackGain = {};
       TRACKS.forEach((t) => {
         const g = c.createGain();
-        g.connect(DRUM_IDS.includes(t.id) && t.id !== 'fx' ? this.drumComp : A.bus);
+        g.connect(DRUM_IDS.includes(t.id) && t.id !== 'fx' ? this.drumComp : A.duckBus); // music pumps under the kick
         this.trackGain[t.id] = g; A.buses[t.id] = g;
       });
     }
@@ -358,8 +381,8 @@
       if (choice === 'kit') {
         if (id === 'bass') sp = kit.bass;
         else if (id === 'chords') sp = kit.keys;
-        else if (id === 'lead') sp = INST_SPECS[LEAD_DEFAULT[st.kit] || 'pluck'];
-        else sp = INST_SPECS.pad;
+        else if (id === 'lead') sp = INST_SPECS[LEAD_DEFAULT[st.kit] || 'sawpluck'];
+        else sp = INST_SPECS[PAD_DEFAULT[st.kit] || 'warmth'];
       } else sp = INST_SPECS[choice];
     }
     return Object.assign({}, sp, { bus: id });
@@ -375,7 +398,7 @@
     const inst = { kick: kit.kick, snare: kit.snare, hat: kit.hat, bass: kit.bass, keys: kit.keys };
     kit.perc.forEach((p, i) => { inst['p' + i] = p; });
     kit.fx.forEach((p, i) => { inst['f' + i] = p; });
-    Object.entries(INST_SPECS).forEach(([k, v]) => { inst['i_' + k] = v; });
+    ['bass', 'chords', 'pad', 'lead'].forEach((id) => { inst['t_' + id] = specFor(st, kit, id); });
     return { inst };
   }
 

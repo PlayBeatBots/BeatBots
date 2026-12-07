@@ -72,7 +72,8 @@
   <script>
     (function () {
       let ctx = null;
-      const clan = new URLSearchParams(location.search).get('clan');
+      const qs = new URLSearchParams(location.search);
+      const clan = qs.get('clan');
       window.BBPadBattle.mount(document.getElementById('padbattle-root'), {
         getCtx: () => {
           if (!ctx) {
@@ -84,6 +85,7 @@
         kitBase: 'kits/',
         clans: window.CLAN_ASSETS,
         initialClan: clan,
+        initialSong: qs.get('song'), // a beat sent from the Studio
         getHolderBot: () => null, // wallet NFT hook (cosmetic) once Genesis mints
       });
       const fs = document.getElementById('fs-btn');

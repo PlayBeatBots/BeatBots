@@ -7,7 +7,7 @@ site-src/index.html stays the single source. Every top-level block that belongs 
 tagged data-page="home|studio|mint" (sections, the wallet/mint modals and the mint scripts).
 This writes:
   index.html   home: hero, clans, launch cards, armory, vault, token, FAQ
-  studio.html  the Sound Design Station (sequencer, synth keys, FX pads)
+  (studio.html is hand-written in site-src since Studio v2; the old station block is dropped)
   mint.html    the Genesis mint panel, wallet connect and mint modals (+ Solana web3 / mint bundle)
 Untagged markup (status bar, side console, phone nav, footer, shared scripts) goes on every page.
 Beat Battle lives in its own hand-written page, site-src/battle.html.
@@ -27,11 +27,8 @@ PAGES = {
     "home": {
         "file": "index.html", "path": "/",
     },
-    "studio": {
-        "file": "studio.html", "path": "/studio", "mod": "/studio",
-        "title": "Sound Design Station | BeatBots",
-        "desc": "Make beats in your browser with BeatBots clan sound kits: an 8-channel 16-step sequencer, playable synth keys and live FX pads.",
-    },
+    # "studio" is now its own hand-written page (site-src/studio.html, Studio v2). The old station block
+    # in index.html is still tagged data-page="studio", so it is cut from every generated page.
     "mint": {
         "file": "mint.html", "path": "/mint", "mod": "/mint",
         "title": "Genesis Mint (Devnet Test) | BeatBots",

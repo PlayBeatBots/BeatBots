@@ -11,9 +11,11 @@ NETWORK="${1:?network}"; RPC="${2:?rpc url}"; CM="${3:?candy machine id}"
 python3 tools/patch_site.py site-src/index.html site/index.html "$NETWORK" "$RPC" "$CM"
 python3 tools/split_pages.py site/index.html site   # home / studio / mint pages from the one source
 cp site-src/battle.html site/battle.html
+cp site-src/studio.html site/studio.html
 cp site-src/beatbots-clans.js site/beatbots-clans.js
 cp site-src/beatbots-audio.js site/beatbots-audio.js
 cp site-src/beatbots-padbattle.js site/beatbots-padbattle.js
+cp site-src/beatbots-studio.js site/beatbots-studio.js
 rm -f site/beatbots-rhythm.js
 cp site-src/command-center.css site/command-center.css
 cp site-src/command-center.js site/command-center.js

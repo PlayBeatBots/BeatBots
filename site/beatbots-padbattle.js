@@ -64,10 +64,10 @@
         ohat: { s: 'bboy/hat_open.wav', g: 0.4 },
         hat: { s: 'bboy/hat_closed.wav', g: 0.34 },
         shk: { s: 'bboy/hat_shaker.wav', g: 0.3 },
-        horn: { m: 'horn', g: 0.42, rev: 0.2, rel: 0.12 },
+        horn: { m: 'obx_stabs', g: 0.5, rev: 0.18, rel: 0.1 },
         crash: { s: 'pads/crash_short.wav', g: 0.32, rev: 0.1 },
-        keys: { m: 'piano', g: 0.24, rev: 0.22, rel: 0.3 },
-        bass: { b: 'bboy/bass_808.wav', root: 31.31, g: 0.72 },
+        keys: { m: 'obx_ep', g: 0.36, rev: 0.2, rel: 0.35 },
+        bass: { b: 'bboy/bass_808.wav', root: 31, g: 0.66 },
       },
       pads: {
         hat: { label: 'HAT', inst: 'hat' }, shk: { label: 'SHAKER', inst: 'shk' },
@@ -113,7 +113,7 @@
         shk: { s: 'dub/perc_conga.wav', g: 0.42, rev: 0.15 },
         siren: { syn: 'siren', g: 0.22, dly: 0.55, rev: 0.25 },
         crash: { s: 'pads/crash.wav', g: 0.28, rev: 0.15 },
-        keys: { m: 'piano', g: 0.22, rev: 0.25, dly: 0.5, rel: 0.08, dur: 0.16 },
+        keys: { m: 'obx_organ', g: 0.34, rev: 0.25, dly: 0.5, rel: 0.06, dur: 0.14 },
         bass: { syn: 'reese', g: 0.5, wobble: 4, cutoff: 260, depth: 900 },
       },
       pads: {
@@ -157,10 +157,10 @@
         ohat: { s: 'alchemist/hat_open.wav', g: 0.3 },
         hat: { s: 'alchemist/hat_closed.wav', g: 0.32 },
         shk: { s: 'alchemist/hat_tamb.wav', g: 0.26 },
-        horn: { m: 'horn', g: 0.4, rev: 0.25, rel: 0.12 },
+        horn: { m: 'obx_horns', g: 0.55, rev: 0.25, rel: 0.12 },
         crash: { s: 'pads/crash_short.wav', g: 0.3, rev: 0.15 },
-        keys: { m: 'vibes', g: 0.26, rev: 0.3, rel: 0.5 },
-        bass: { b: 'bboy/bass_808.wav', root: 31.31, g: 0.68 },
+        keys: { m: 'obx_moon', g: 0.4, rev: 0.28, rel: 0.45 },
+        bass: { m: 'obx_ebass', mono: true, g: 0.8, rel: 0.08 },
       },
       pads: {
         hat: { label: 'HAT', inst: 'hat' }, shk: { label: 'TAMB', inst: 'shk' },
@@ -207,7 +207,7 @@
         impact: { s: 'pads/timpani.wav', g: 0.62, rev: 0.25 },
         crash: { s: 'pads/crash.wav', g: 0.3, rev: 0.12 },
         power: { syn: 'power', g: 0.2, rev: 0.12 },
-        bass: { syn: 'reese', g: 0.42, wobble: 0, cutoff: 900, drive: 6 },
+        bass: { m: 'obx_ignitor', mono: true, g: 0.62, rel: 0.06 },
       },
       pads: {
         hat: { label: 'HAT', inst: 'hat' }, shk: { label: 'BRAKE', inst: 'shk' },
@@ -254,7 +254,7 @@
         gong: { s: 'biomech/fx_gong.wav', g: 0.42, rev: 0.3, dur: 2.6 },
         crash: { s: 'pads/timpani.wav', g: 0.55, rev: 0.3 },
         keys: { m: 'vibes', g: 0.27, rev: 0.35, dly: 0.18, rel: 0.4 },
-        bass: { b: 'bboy/bass_808.wav', root: 31.31, g: 0.66 },
+        bass: { m: 'obx_below', mono: true, g: 0.62, rel: 0.1 },
       },
       pads: {
         hat: { label: 'HAT', inst: 'hat' }, shk: { label: 'BONGO', inst: 'shk' },
@@ -290,6 +290,24 @@
       order: ['A', 'A', 'B', 'A', 'B', 'C'],
     },
   ];
+
+  // Beats made in /studio ("Send to Beat Battle") are stored in this browser and listed first.
+  const CUSTOM_KEY = 'bb-studio-songs';
+  function customSongs() {
+    try {
+      const list = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]');
+      return Array.isArray(list) ? list.filter((sg) => { try { compile(sg, 'easy'); return true; } catch (e) { return false; } }) : [];
+    } catch (e) { return []; }
+  }
+  function allSongs() { return customSongs().concat(SONGS); }
+  function saveCustomSong(song) {
+    compile(song, 'easy'); // throws if the beat can't become a battle
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]'); } catch (e) { list = []; }
+    list = [song].concat((Array.isArray(list) ? list : []).filter((x) => x && x.id !== song.id)).slice(0, 3);
+    localStorage.setItem(CUSTOM_KEY, JSON.stringify(list));
+    return song.id;
+  }
 
   // ---------------------------------------------------------------------------
   // Compile a song for a difficulty: backing events, rival (call) notes, player (response) notes
@@ -364,6 +382,17 @@
         else if (e.note && kind === 'resp') player.push(ev);
         else backing.push(ev);
       });
+      (song.layers || []).forEach((ly) => {
+        const bars = ly.parts && ly.parts[name];
+        if (!bars) return;
+        const spec = song.inst[ly.inst];
+        if (!spec) throw new Error(`${song.id}: layer instrument "${ly.inst}" missing`);
+        bars.forEach((evs, bi) => (evs || []).forEach((e) => {
+          const st = e.s || 0;
+          const sw = Number.isInteger(st) && st % 2 ? swing * stepDur : 0;
+          backing.push({ t: t0 + (bi * 16 + st) * stepDur + sw, spec, note: e.n, vel: e.v == null ? 0.8 : e.v, dur: (e.l || 1) * stepDur, ex });
+        }));
+      });
       timeline.push({ kind, part: name, ex, t0, t1: t0 + part.length * 4 * spb, beats: part.length * 4 });
       bar += part.length;
     };
@@ -380,6 +409,11 @@
   // Audio: sampler + a few synths on their own bus (comp, reverb, dub delay, miss choke)
   // ---------------------------------------------------------------------------
   const TINY = 0.0001;
+  function softClipCurve(k) {
+    const n = 2048, a = new Float32Array(n), norm = Math.tanh(k);
+    for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; a[i] = Math.tanh(k * x) / norm; }
+    return a;
+  }
   const midiHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
   function satCurve(k) {
     const n = 1024, c = new Float32Array(n);
@@ -395,34 +429,54 @@
       this.choke = c.createBiquadFilter(); this.choke.type = 'lowpass'; this.choke.frequency.value = 20000; this.choke.Q.value = 0.7;
       this.comp = c.createDynamicsCompressor();
       this.comp.threshold.value = -15; this.comp.ratio.value = 3; this.comp.knee.value = 6; this.comp.attack.value = 0.008; this.comp.release.value = 0.16;
-      this.master = c.createGain(); this.master.gain.value = 0.85;
+      this.master = c.createGain(); this.master.gain.value = 0.62; // headroom: the soft clip + limiter do the rest
       this.limiter = c.createDynamicsCompressor();
       this.limiter.threshold.value = -2; this.limiter.ratio.value = 20; this.limiter.knee.value = 0; this.limiter.attack.value = 0.002; this.limiter.release.value = 0.08;
-      this.bus.connect(this.choke); this.choke.connect(this.comp); this.comp.connect(this.master); this.master.connect(this.limiter); this.limiter.connect(c.destination);
+      // master: glue comp -> soft clip (warm, catches peaks before the limiter) -> air shelf -> limiter
+      this.clip = c.createWaveShaper(); this.clip.curve = softClipCurve(1.25); this.clip.oversample = '2x';
+      this.air = c.createBiquadFilter(); this.air.type = 'highshelf'; this.air.frequency.value = 9000; this.air.gain.value = 1.5;
+      this.bus.connect(this.choke); this.choke.connect(this.comp); this.comp.connect(this.master); this.master.connect(this.clip);
+      this.clip.connect(this.air); this.air.connect(this.limiter); this.limiter.connect(c.destination);
+      // music bus: bass/keys/pads/leads duck under the kick (sidechain pump)
+      this.duckBus = c.createGain(); this.duckBus.connect(this.bus); this.duckAmt = 0.45;
       // reverb
       this.revIn = c.createGain();
-      const conv = c.createConvolver(); conv.buffer = this.impulse(2.2);
+      const conv = c.createConvolver(); conv.buffer = this.impulse(2.2); this.conv = conv;
       const revHp = c.createBiquadFilter(); revHp.type = 'highpass'; revHp.frequency.value = 250;
-      const revRet = c.createGain(); revRet.gain.value = 0.3;
+      const revRet = c.createGain(); revRet.gain.value = 0.3; this.revRet = revRet;
       this.revIn.connect(revHp); revHp.connect(conv); conv.connect(revRet); revRet.connect(this.choke);
       // dub delay with darkening feedback
       this.dlyIn = c.createGain();
       this.delay = c.createDelay(2); this.delay.delayTime.value = 0.3;
       const dlp = c.createBiquadFilter(); dlp.type = 'lowpass'; dlp.frequency.value = 2600;
       const dhp = c.createBiquadFilter(); dhp.type = 'highpass'; dhp.frequency.value = 280;
-      const fb = c.createGain(); fb.gain.value = 0.42;
-      const dret = c.createGain(); dret.gain.value = 0.5;
+      const fb = c.createGain(); fb.gain.value = 0.42; this.dlyFb = fb;
+      const dret = c.createGain(); dret.gain.value = 0.5; this.dlyRet = dret;
       this.dlyIn.connect(this.delay); this.delay.connect(dlp); dlp.connect(dhp); dhp.connect(fb); fb.connect(this.delay); dhp.connect(dret); dret.connect(this.choke);
       // one-shot FX (KO hits) bypass the choke/fade
       this.fxBus = c.createGain(); this.fxBus.gain.value = 0.9; this.fxBus.connect(this.limiter);
+      this.buses = {}; // optional named buses (Studio: per-track mixer, drum compressor)
     }
+    setReverb(secs) { this.conv.buffer = this.impulse(Math.max(0.3, secs)); }
     impulse(secs) {
-      const c = this.ctx, len = Math.floor(c.sampleRate * secs), b = c.createBuffer(2, len, c.sampleRate);
+      // stereo plate-ish IR: 12 ms predelay, a few early reflections, then a tail that darkens as it decays
+      const c = this.ctx, sr = c.sampleRate, pre = Math.floor(0.012 * sr), len = Math.floor(sr * secs) + pre;
+      const b = c.createBuffer(2, len, sr);
       for (let ch = 0; ch < 2; ch++) {
         const d = b.getChannelData(ch); let lp = 0;
-        for (let i = 0; i < len; i++) { const n = Math.random() * 2 - 1; lp += 0.35 * (n - lp); d[i] = lp * Math.pow(1 - i / len, 2.6); }
+        [0.007, 0.013, 0.019, 0.027, 0.033].forEach((er, k) => { const i = pre + Math.floor((er + ch * 0.0017 * (k + 1)) * sr); if (i < len) d[i] += (k % 2 ? -0.5 : 0.6) * Math.pow(0.8, k); });
+        for (let i = pre; i < len; i++) {
+          const x = (i - pre) / (len - pre), coef = 0.55 - 0.45 * x; // brighter early, darker late
+          lp += coef * ((Math.random() * 2 - 1) - lp);
+          d[i] += lp * Math.pow(1 - x, 2.2) * 0.9;
+        }
       }
       return b;
+    }
+    duck(t) {
+      const g = this.duckBus.gain, a = this.duckAmt; if (!a) return;
+      g.cancelScheduledValues(t); g.setValueAtTime(g.value > 0 ? Math.min(1, g.value) : 1, t);
+      g.linearRampToValueAtTime(1 - a, t + 0.008); g.setTargetAtTime(1, t + 0.03, 0.07);
     }
     setTempo(bpm, note) { this.delay.delayTime.setValueAtTime((note || 0.75) * 60 / bpm, this.ctx.currentTime); }
     decode(ab) { return new Promise((res, rej) => this.ctx.decodeAudioData(ab, res, rej)); }
@@ -449,7 +503,7 @@
     }
     out(node, o, t) {
       const g = this.ctx.createGain(); g.gain.value = o.g == null ? 1 : o.g;
-      node.connect(g); g.connect(o.fx ? this.fxBus : this.bus);
+      node.connect(g); g.connect(o.fx ? this.fxBus : (o.bus && this.buses[o.bus]) || ((o.music || o.syn) ? this.duckBus : this.bus));
       if (o.rev) { const s = this.ctx.createGain(); s.gain.value = o.rev; g.connect(s); s.connect(this.revIn); }
       if (o.dly) { const s = this.ctx.createGain(); s.gain.value = o.dly; g.connect(s); s.connect(this.dlyIn); }
       return g;
@@ -470,7 +524,11 @@
         env.gain.exponentialRampToValueAtTime(TINY, t + o.dur + rel);
         end = Math.min(natural, o.dur + rel);
       }
-      src.connect(env); this.out(env, o, t);
+      if (o.tone && peak < 0.9) { // softer hits are darker, like a real drum
+        const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.5; lp.frequency.value = 2500 + 14000 * peak * peak;
+        src.connect(lp); lp.connect(env);
+      } else src.connect(env);
+      this.out(env, o, t);
       src.start(t); src.stop(t + end + 0.02);
       return { src, env };
     }
@@ -480,31 +538,90 @@
       t = Math.max(t, c.currentTime);
       if (inst.s) {
         const b = this.buf[inst.s]; if (!b) return;
-        return this.playBuf(b, t, { g: inst.g, rev: inst.rev, dly: inst.dly, vel, dur: inst.dur, rel: 0.3, fx: inst.fx });
+        const hat = /hat|shaker|tamb/.test(inst.s);
+        if (/\/kick/.test(inst.s)) this.duck(t);
+        // hats breathe: tiny random pitch and level so 16ths don't sound machine-gunned
+        const hv = hat ? vel * (0.9 + Math.random() * 0.12) : vel;
+        return this.playBuf(b, t, { g: inst.g, rev: inst.rev, dly: inst.dly, vel: Math.min(1, hv), dur: inst.dur, rel: 0.3, fx: inst.fx, bus: inst.bus, tone: true, rate: hat ? 1 + (Math.random() - 0.5) * 0.03 : 1 });
       }
       if (inst.m) {
         const zones = (this.multi && this.multi[inst.m]) || [];
         const notes = Array.isArray(note) ? note : [note];
         const d = inst.dur || Math.max(0.25, dur || 0.5);
+        if (inst.mono) this.cut('m:' + inst.m, t);
         notes.forEach((m, i) => {
           let best = zones[0]; if (!best) return;
           zones.forEach((z) => { if (Math.abs(z.root - m) < Math.abs(best.root - m)) best = z; });
           const b = this.buf['pads/' + best.file]; if (!b) return;
           // tiny strum keeps chords from sounding like one blob
-          this.playBuf(b, t + i * 0.006, { g: inst.g, rev: inst.rev, dly: inst.dly, vel: vel * (i === 0 ? 1 : 0.85), dur: d, rel: inst.rel || 0.25, rate: Math.pow(2, (m - best.root) / 12) });
+          const v = this.playBuf(b, t + i * 0.006, { g: inst.g, rev: inst.rev, dly: inst.dly, bus: inst.bus, music: true, vel: vel * (i === 0 ? 1 : 0.85), dur: d, rel: inst.rel || 0.25, rate: Math.pow(2, (m - best.root) / 12) });
+          if (inst.mono) this.mono['m:' + inst.m] = v;
         });
         return;
       }
       if (inst.b) { // mono pitched 808
         const b = this.buf[inst.b]; if (!b) return;
         this.cut('808', t);
-        const v = this.playBuf(b, t, { g: inst.g, vel, dur: Math.max(0.12, dur || 0.4), rel: 0.08, rate: Math.pow(2, (note - inst.root) / 12) });
+        const v = this.playBuf(b, t, { g: inst.g, vel, bus: inst.bus, music: true, dur: Math.max(0.12, dur || 0.4), rel: 0.08, rate: Math.pow(2, (note - inst.root) / 12) });
         this.mono['808'] = v;
         return;
       }
       if (inst.syn === 'reese') return this.reese(inst, note, t, vel, dur || 0.3);
       if (inst.syn === 'power') return this.power(inst, note, t, vel, dur || 0.2);
       if (inst.syn === 'siren') return this.siren(inst, note, t, vel);
+      if (inst.syn === 'pad') return this.pad(inst, note, t, vel, dur || 1);
+      if (inst.syn === 'pluck') return this.pluck(inst, note, t, vel, dur || 0.2);
+      if (inst.syn === 'sub') return this.sub(inst, note, t, vel, dur || 0.3);
+    }
+    // warm poly pad: detuned saws + triangle, slow attack, low-passed
+    pad(inst, notes, t, vel, dur) {
+      const c = this.ctx, len = Math.max(0.3, dur);
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.6;
+      lp.frequency.setValueAtTime(500, t); lp.frequency.linearRampToValueAtTime(inst.bright || 1800, t + Math.min(0.6, len));
+      const env = c.createGain();
+      const atk = Math.min(inst.attack || 0.25, len * 0.5);
+      env.gain.setValueAtTime(TINY, t); env.gain.linearRampToValueAtTime(vel * 0.5, t + atk);
+      env.gain.setValueAtTime(vel * 0.5, t + len); env.gain.exponentialRampToValueAtTime(TINY, t + len + (inst.rel || 0.7));
+      lp.connect(env);
+      (Array.isArray(notes) ? notes : [notes]).forEach((m) => {
+        [['sawtooth', -8], ['sawtooth', 9], ['triangle', 0]].forEach(([type, dt]) => {
+          const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(midiHz(m), t); o.detune.setValueAtTime(dt, t);
+          const g = c.createGain(); g.gain.value = type === 'triangle' ? 0.22 : 0.13;
+          o.connect(g); g.connect(lp); o.start(t); o.stop(t + len + (inst.rel || 0.7) + 0.05);
+        });
+      });
+      this.out(env, inst, t);
+    }
+    // plucky synth lead: saw + square through a snapping low-pass
+    pluck(inst, notes, t, vel, dur) {
+      const c = this.ctx, len = Math.max(0.08, Math.min(dur, 1.2));
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 4;
+      lp.frequency.setValueAtTime(inst.bright || 4200, t); lp.frequency.exponentialRampToValueAtTime(700, t + 0.18);
+      const env = c.createGain();
+      env.gain.setValueAtTime(TINY, t); env.gain.linearRampToValueAtTime(vel * 0.45, t + 0.004);
+      env.gain.setValueAtTime(vel * 0.35, t + len); env.gain.exponentialRampToValueAtTime(TINY, t + len + 0.12);
+      lp.connect(env);
+      (Array.isArray(notes) ? notes : [notes]).forEach((m) => {
+        [['sawtooth', 0, 0.3], ['square', 7, 0.16]].forEach(([type, dt, gv]) => {
+          const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(midiHz(m), t); o.detune.setValueAtTime(dt, t);
+          const g = c.createGain(); g.gain.value = gv; o.connect(g); g.connect(lp); o.start(t); o.stop(t + len + 0.15);
+        });
+      });
+      this.out(env, inst, t);
+    }
+    // clean sine sub bass (mono)
+    sub(inst, midi, t, vel, dur) {
+      const c = this.ctx, len = Math.max(0.1, dur);
+      this.cut('sub', t);
+      const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(midiHz(midi) * 1.5, t); o.frequency.exponentialRampToValueAtTime(midiHz(midi), t + 0.04);
+      const h = c.createOscillator(); h.type = 'triangle'; h.frequency.setValueAtTime(midiHz(midi) * 2, t);
+      const hg = c.createGain(); hg.gain.value = 0.12; h.connect(hg);
+      const env = c.createGain();
+      env.gain.setValueAtTime(TINY, t); env.gain.linearRampToValueAtTime(vel * 0.9, t + 0.006);
+      env.gain.setValueAtTime(vel * 0.8, t + len); env.gain.exponentialRampToValueAtTime(TINY, t + len + 0.08);
+      o.connect(env); hg.connect(env); this.out(env, inst, t);
+      o.start(t); o.stop(t + len + 0.1); h.start(t); h.stop(t + len + 0.1);
+      this.mono.sub = { src: o, env };
     }
     cut(key, t) {
       const v = this.mono[key]; if (!v) return;
@@ -790,11 +907,12 @@
       const saved = store.get('pb-setup', {});
       this.setup = {
         clan: this.clans[saved.clan] ? saved.clan : 'bboy',
-        song: SONGS.some((s) => s.id === saved.song) ? saved.song : null,
+        song: allSongs().some((s) => s.id === saved.song) ? saved.song : null,
         diff: DIFFS[saved.diff] ? saved.diff : 'easy',
         bt: !!saved.bt,
       };
       if (this.opts.initialClan && this.clans[this.opts.initialClan]) { this.setup.clan = this.opts.initialClan; this.setup.song = null; }
+      if (this.opts.initialSong && allSongs().some((x) => x.id === this.opts.initialSong)) this.setup.song = this.opts.initialSong;
       this.running = false;
       this.render();
       this.bindKeys();
@@ -882,7 +1000,7 @@
         return `<button type="button" class="pb-card${s.clan === k ? ' sel' : ''}" data-clan="${k}" ><img src="${esc(c.img)}" alt="${esc(c.title)}" loading="lazy"><span>${esc(c.short)}</span><small>ATK ${c.atk} DEF ${c.def}</small></button>`;
       }).join('');
       const cur = s.song || this.defaultSong();
-      const songOpts = SONGS.map((sg, i) => `<li data-song="${sg.id}" class="${cur === sg.id ? 'sel' : ''}"><span>${String(i + 1).padStart(2, '0')}</span>${esc(sg.title)}<em>${sg.bpmLabel || sg.bpm} BPM · ${esc(CLAN_SHORT[sg.clan])}</em></li>`).join('');
+      const songOpts = allSongs().map((sg, i) => `<li data-song="${sg.id}" class="${cur === sg.id ? 'sel' : ''}"><span>${String(i + 1).padStart(2, '0')}</span>${esc(sg.title)}<em>${sg.custom ? 'YOUR BEAT · ' : ''}${sg.bpmLabel || sg.bpm} BPM · ${esc(CLAN_SHORT[sg.clan] || '')}</em></li>`).join('');
       const diffs = Object.keys(DIFFS).map((d) => `<button type="button" class="pb-chip${s.diff === d ? ' sel' : ''}" data-diff="${d}">${DIFFS[d].label}<small>${DIFFS[d].pads} pads</small></button>`).join('');
       const ab = ABILITY[s.clan];
       this.$.ov.innerHTML = `
@@ -941,7 +1059,7 @@
     selectBot(clan) { if (this.clans[clan] && !this.running) { this.setup.clan = clan; this.setup.song = null; this.showSetup(); } }
 
     paintIdle() {
-      const song = SONGS.find((x) => x.id === (this.setup.song || this.defaultSong())) || SONGS[0];
+      const song = allSongs().find((x) => x.id === (this.setup.song || this.defaultSong())) || SONGS[0];
       this.applySongLabels(song);
       this.paintBots(this.clanInfo(this.setup.clan), null);
       this.$.pads.forEach((p, i) => { p.classList.toggle('act', padOn(i, DIFFS[this.setup.diff])); p.classList.remove('off'); });
@@ -964,7 +1082,7 @@
     async start(btn) {
       const s = this.setup;
       store.set('pb-setup', s);
-      const song = SONGS.find((x) => x.id === (s.song || this.defaultSong())) || SONGS[0];
+      const song = allSongs().find((x) => x.id === (s.song || this.defaultSong())) || SONGS[0];
       let ctx;
       try { ctx = this.opts.getCtx ? this.opts.getCtx() : new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ctx = null; }
       if (!ctx) { this.toast('Audio is not available in this browser'); return; }
@@ -1033,7 +1151,7 @@
       const ctx = this.audio.ctx, horizon = ctx.currentTime + 0.14, S = this.startAt;
       if (!this.song.audio) {
         const B = this.chart.backing;
-        while (this.bi < B.length && S + B[this.bi].t < horizon) { const e = B[this.bi++]; this.sound(e.pad, S + e.t, e.vel * 0.92, e.dur); }
+        while (this.bi < B.length && S + B[this.bi].t < horizon) { const e = B[this.bi++]; if (e.spec) this.audio.hit(e.spec, e.note, S + e.t, e.vel * 0.92, e.dur); else this.sound(e.pad, S + e.t, e.vel * 0.92, e.dur); }
       }
       const R = this.rivalQ;
       while (this.ri < R.length && S + R[this.ri].t < horizon) {
@@ -1316,7 +1434,7 @@
   // Offline render of a full song played perfectly (QA + preview exports)
   async function renderSong(id, opts) {
     const o = Object.assign({ diff: 'standard', sampleRate: 44100, kitBase: 'kits/' }, opts || {});
-    const song = SONGS.find((s) => s.id === id) || SONGS[0];
+    const song = (typeof id === 'object' ? id : allSongs().find((s) => s.id === id)) || SONGS[0];
     const c = compile(song, o.diff);
     const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     const ctx = new OAC(2, Math.ceil(o.sampleRate * (c.total + 3)), o.sampleRate);
@@ -1326,6 +1444,7 @@
     const lead = 0.3;
     if (song.crackle) A.startCrackle(lead);
     [...c.backing.map((e) => Object.assign({ v: 0.92 }, e)), ...c.rival, ...c.player].sort((a, b) => a.t - b.t).forEach((e) => {
+      if (e.spec) { A.hit(e.spec, e.note, lead + e.t, e.vel * (e.v || 1), e.dur); return; }
       const p = song.pads[ROLES[e.pad]];
       A.hit(song.inst[p.inst], p.note, lead + e.t, e.vel * (e.v || 1), e.dur);
     });
@@ -1334,7 +1453,7 @@
 
   let instance = null;
   window.BBPadBattle = {
-    SONGS, DIFFS, ROLES, KEYS, compile, renderSong,
+    SONGS, DIFFS, ROLES, KEYS, compile, renderSong, PBAudio, allSongs, customSongs, saveCustomSong,
     mount(root, opts) { instance = new PadBattle(root, opts); return instance; },
     get game() { return instance; },
     selectBot(clan) { if (instance) instance.selectBot(clan); },

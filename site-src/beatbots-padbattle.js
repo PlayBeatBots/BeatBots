@@ -64,10 +64,10 @@
         ohat: { s: 'bboy/hat_open.wav', g: 0.4 },
         hat: { s: 'bboy/hat_closed.wav', g: 0.34 },
         shk: { s: 'bboy/hat_shaker.wav', g: 0.3 },
-        horn: { m: 'horn', g: 0.42, rev: 0.2, rel: 0.12 },
+        horn: { m: 'obx_stabs', g: 0.5, rev: 0.18, rel: 0.1 },
         crash: { s: 'pads/crash_short.wav', g: 0.32, rev: 0.1 },
-        keys: { m: 'piano', g: 0.24, rev: 0.22, rel: 0.3 },
-        bass: { b: 'bboy/bass_808.wav', root: 31.31, g: 0.72 },
+        keys: { m: 'obx_ep', g: 0.36, rev: 0.2, rel: 0.35 },
+        bass: { b: 'bboy/bass_808.wav', root: 31, g: 0.66 },
       },
       pads: {
         hat: { label: 'HAT', inst: 'hat' }, shk: { label: 'SHAKER', inst: 'shk' },
@@ -113,7 +113,7 @@
         shk: { s: 'dub/perc_conga.wav', g: 0.42, rev: 0.15 },
         siren: { syn: 'siren', g: 0.22, dly: 0.55, rev: 0.25 },
         crash: { s: 'pads/crash.wav', g: 0.28, rev: 0.15 },
-        keys: { m: 'piano', g: 0.22, rev: 0.25, dly: 0.5, rel: 0.08, dur: 0.16 },
+        keys: { m: 'obx_organ', g: 0.34, rev: 0.25, dly: 0.5, rel: 0.06, dur: 0.14 },
         bass: { syn: 'reese', g: 0.5, wobble: 4, cutoff: 260, depth: 900 },
       },
       pads: {
@@ -157,10 +157,10 @@
         ohat: { s: 'alchemist/hat_open.wav', g: 0.3 },
         hat: { s: 'alchemist/hat_closed.wav', g: 0.32 },
         shk: { s: 'alchemist/hat_tamb.wav', g: 0.26 },
-        horn: { m: 'horn', g: 0.4, rev: 0.25, rel: 0.12 },
+        horn: { m: 'obx_horns', g: 0.55, rev: 0.25, rel: 0.12 },
         crash: { s: 'pads/crash_short.wav', g: 0.3, rev: 0.15 },
-        keys: { m: 'vibes', g: 0.26, rev: 0.3, rel: 0.5 },
-        bass: { b: 'bboy/bass_808.wav', root: 31.31, g: 0.68 },
+        keys: { m: 'obx_moon', g: 0.4, rev: 0.28, rel: 0.45 },
+        bass: { m: 'obx_ebass', mono: true, g: 0.8, rel: 0.08 },
       },
       pads: {
         hat: { label: 'HAT', inst: 'hat' }, shk: { label: 'TAMB', inst: 'shk' },
@@ -207,7 +207,7 @@
         impact: { s: 'pads/timpani.wav', g: 0.62, rev: 0.25 },
         crash: { s: 'pads/crash.wav', g: 0.3, rev: 0.12 },
         power: { syn: 'power', g: 0.2, rev: 0.12 },
-        bass: { syn: 'reese', g: 0.42, wobble: 0, cutoff: 900, drive: 6 },
+        bass: { m: 'obx_ignitor', mono: true, g: 0.62, rel: 0.06 },
       },
       pads: {
         hat: { label: 'HAT', inst: 'hat' }, shk: { label: 'BRAKE', inst: 'shk' },
@@ -254,7 +254,7 @@
         gong: { s: 'biomech/fx_gong.wav', g: 0.42, rev: 0.3, dur: 2.6 },
         crash: { s: 'pads/timpani.wav', g: 0.55, rev: 0.3 },
         keys: { m: 'vibes', g: 0.27, rev: 0.35, dly: 0.18, rel: 0.4 },
-        bass: { b: 'bboy/bass_808.wav', root: 31.31, g: 0.66 },
+        bass: { m: 'obx_below', mono: true, g: 0.62, rel: 0.1 },
       },
       pads: {
         hat: { label: 'HAT', inst: 'hat' }, shk: { label: 'BONGO', inst: 'shk' },
@@ -409,6 +409,11 @@
   // Audio: sampler + a few synths on their own bus (comp, reverb, dub delay, miss choke)
   // ---------------------------------------------------------------------------
   const TINY = 0.0001;
+  function softClipCurve(k) {
+    const n = 2048, a = new Float32Array(n), norm = Math.tanh(k);
+    for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; a[i] = Math.tanh(k * x) / norm; }
+    return a;
+  }
   const midiHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
   function satCurve(k) {
     const n = 1024, c = new Float32Array(n);
@@ -424,10 +429,16 @@
       this.choke = c.createBiquadFilter(); this.choke.type = 'lowpass'; this.choke.frequency.value = 20000; this.choke.Q.value = 0.7;
       this.comp = c.createDynamicsCompressor();
       this.comp.threshold.value = -15; this.comp.ratio.value = 3; this.comp.knee.value = 6; this.comp.attack.value = 0.008; this.comp.release.value = 0.16;
-      this.master = c.createGain(); this.master.gain.value = 0.85;
+      this.master = c.createGain(); this.master.gain.value = 0.62; // headroom: the soft clip + limiter do the rest
       this.limiter = c.createDynamicsCompressor();
       this.limiter.threshold.value = -2; this.limiter.ratio.value = 20; this.limiter.knee.value = 0; this.limiter.attack.value = 0.002; this.limiter.release.value = 0.08;
-      this.bus.connect(this.choke); this.choke.connect(this.comp); this.comp.connect(this.master); this.master.connect(this.limiter); this.limiter.connect(c.destination);
+      // master: glue comp -> soft clip (warm, catches peaks before the limiter) -> air shelf -> limiter
+      this.clip = c.createWaveShaper(); this.clip.curve = softClipCurve(1.25); this.clip.oversample = '2x';
+      this.air = c.createBiquadFilter(); this.air.type = 'highshelf'; this.air.frequency.value = 9000; this.air.gain.value = 1.5;
+      this.bus.connect(this.choke); this.choke.connect(this.comp); this.comp.connect(this.master); this.master.connect(this.clip);
+      this.clip.connect(this.air); this.air.connect(this.limiter); this.limiter.connect(c.destination);
+      // music bus: bass/keys/pads/leads duck under the kick (sidechain pump)
+      this.duckBus = c.createGain(); this.duckBus.connect(this.bus); this.duckAmt = 0.45;
       // reverb
       this.revIn = c.createGain();
       const conv = c.createConvolver(); conv.buffer = this.impulse(2.2); this.conv = conv;
@@ -448,12 +459,24 @@
     }
     setReverb(secs) { this.conv.buffer = this.impulse(Math.max(0.3, secs)); }
     impulse(secs) {
-      const c = this.ctx, len = Math.floor(c.sampleRate * secs), b = c.createBuffer(2, len, c.sampleRate);
+      // stereo plate-ish IR: 12 ms predelay, a few early reflections, then a tail that darkens as it decays
+      const c = this.ctx, sr = c.sampleRate, pre = Math.floor(0.012 * sr), len = Math.floor(sr * secs) + pre;
+      const b = c.createBuffer(2, len, sr);
       for (let ch = 0; ch < 2; ch++) {
         const d = b.getChannelData(ch); let lp = 0;
-        for (let i = 0; i < len; i++) { const n = Math.random() * 2 - 1; lp += 0.35 * (n - lp); d[i] = lp * Math.pow(1 - i / len, 2.6); }
+        [0.007, 0.013, 0.019, 0.027, 0.033].forEach((er, k) => { const i = pre + Math.floor((er + ch * 0.0017 * (k + 1)) * sr); if (i < len) d[i] += (k % 2 ? -0.5 : 0.6) * Math.pow(0.8, k); });
+        for (let i = pre; i < len; i++) {
+          const x = (i - pre) / (len - pre), coef = 0.55 - 0.45 * x; // brighter early, darker late
+          lp += coef * ((Math.random() * 2 - 1) - lp);
+          d[i] += lp * Math.pow(1 - x, 2.2) * 0.9;
+        }
       }
       return b;
+    }
+    duck(t) {
+      const g = this.duckBus.gain, a = this.duckAmt; if (!a) return;
+      g.cancelScheduledValues(t); g.setValueAtTime(g.value > 0 ? Math.min(1, g.value) : 1, t);
+      g.linearRampToValueAtTime(1 - a, t + 0.008); g.setTargetAtTime(1, t + 0.03, 0.07);
     }
     setTempo(bpm, note) { this.delay.delayTime.setValueAtTime((note || 0.75) * 60 / bpm, this.ctx.currentTime); }
     decode(ab) { return new Promise((res, rej) => this.ctx.decodeAudioData(ab, res, rej)); }
@@ -480,7 +503,7 @@
     }
     out(node, o, t) {
       const g = this.ctx.createGain(); g.gain.value = o.g == null ? 1 : o.g;
-      node.connect(g); g.connect(o.fx ? this.fxBus : (o.bus && this.buses[o.bus]) || this.bus);
+      node.connect(g); g.connect(o.fx ? this.fxBus : (o.bus && this.buses[o.bus]) || ((o.music || o.syn) ? this.duckBus : this.bus));
       if (o.rev) { const s = this.ctx.createGain(); s.gain.value = o.rev; g.connect(s); s.connect(this.revIn); }
       if (o.dly) { const s = this.ctx.createGain(); s.gain.value = o.dly; g.connect(s); s.connect(this.dlyIn); }
       return g;
@@ -501,7 +524,11 @@
         env.gain.exponentialRampToValueAtTime(TINY, t + o.dur + rel);
         end = Math.min(natural, o.dur + rel);
       }
-      src.connect(env); this.out(env, o, t);
+      if (o.tone && peak < 0.9) { // softer hits are darker, like a real drum
+        const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.5; lp.frequency.value = 2500 + 14000 * peak * peak;
+        src.connect(lp); lp.connect(env);
+      } else src.connect(env);
+      this.out(env, o, t);
       src.start(t); src.stop(t + end + 0.02);
       return { src, env };
     }
@@ -511,25 +538,31 @@
       t = Math.max(t, c.currentTime);
       if (inst.s) {
         const b = this.buf[inst.s]; if (!b) return;
-        return this.playBuf(b, t, { g: inst.g, rev: inst.rev, dly: inst.dly, vel, dur: inst.dur, rel: 0.3, fx: inst.fx });
+        const hat = /hat|shaker|tamb/.test(inst.s);
+        if (/\/kick/.test(inst.s)) this.duck(t);
+        // hats breathe: tiny random pitch and level so 16ths don't sound machine-gunned
+        const hv = hat ? vel * (0.9 + Math.random() * 0.12) : vel;
+        return this.playBuf(b, t, { g: inst.g, rev: inst.rev, dly: inst.dly, vel: Math.min(1, hv), dur: inst.dur, rel: 0.3, fx: inst.fx, bus: inst.bus, tone: true, rate: hat ? 1 + (Math.random() - 0.5) * 0.03 : 1 });
       }
       if (inst.m) {
         const zones = (this.multi && this.multi[inst.m]) || [];
         const notes = Array.isArray(note) ? note : [note];
         const d = inst.dur || Math.max(0.25, dur || 0.5);
+        if (inst.mono) this.cut('m:' + inst.m, t);
         notes.forEach((m, i) => {
           let best = zones[0]; if (!best) return;
           zones.forEach((z) => { if (Math.abs(z.root - m) < Math.abs(best.root - m)) best = z; });
           const b = this.buf['pads/' + best.file]; if (!b) return;
           // tiny strum keeps chords from sounding like one blob
-          this.playBuf(b, t + i * 0.006, { g: inst.g, rev: inst.rev, dly: inst.dly, vel: vel * (i === 0 ? 1 : 0.85), dur: d, rel: inst.rel || 0.25, rate: Math.pow(2, (m - best.root) / 12) });
+          const v = this.playBuf(b, t + i * 0.006, { g: inst.g, rev: inst.rev, dly: inst.dly, bus: inst.bus, music: true, vel: vel * (i === 0 ? 1 : 0.85), dur: d, rel: inst.rel || 0.25, rate: Math.pow(2, (m - best.root) / 12) });
+          if (inst.mono) this.mono['m:' + inst.m] = v;
         });
         return;
       }
       if (inst.b) { // mono pitched 808
         const b = this.buf[inst.b]; if (!b) return;
         this.cut('808', t);
-        const v = this.playBuf(b, t, { g: inst.g, vel, dur: Math.max(0.12, dur || 0.4), rel: 0.08, rate: Math.pow(2, (note - inst.root) / 12) });
+        const v = this.playBuf(b, t, { g: inst.g, vel, bus: inst.bus, music: true, dur: Math.max(0.12, dur || 0.4), rel: 0.08, rate: Math.pow(2, (note - inst.root) / 12) });
         this.mono['808'] = v;
         return;
       }

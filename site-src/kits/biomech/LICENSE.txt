@@ -1,21 +1,24 @@
-BeatBots starter kit: Polyrhythmic Biomechs — ritual hand-drum kit
+BeatBots kit: Polyrhythmic Biomechs — ritual skins + sub kit (Sound Forge v2)
 
 Sources:
-  [808] TR-808 sample set by Michael Fischer (1994, machines.hyperreal.org), distributed with no licensing restrictions; packaged as npm @fluid-music/tr-808 (ISC).
-  [vc] Versilian Community Sample Library (VCSL) by Versilian Studios — CC0 1.0 Universal (public domain dedication). https://github.com/sgossner/VCSL
+  [808] TR-808 sample set by Michael Fischer (1994, machines.hyperreal.org), distributed with no licensing restrictions; npm @fluid-music/tr-808 (ISC).
+  [vc] Versilian Community Sample Library (VCSL) — CC0 1.0 Universal. https://github.com/sgossner/VCSL
+  [syn] Synthesized by BeatBots tools/sound_forge.py — original, dedicated CC0.
 
-Files (processed: trimmed, peak-normalised, faded, 44.1 kHz mono):
-  kick_sub.wav  <-  TR808WAV/BD/BD0075.WAV  [808]
-  kick_frame.wav  <-  Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v3_rr1_Sum.wav  [vc]
-  kick_hard.wav  <-  TR808WAV/BD/BD2550.WAV  [808]
-  snare_darbuka.wav  <-  Membranophones/Struck Membranophones/Darbuka/Darbuka_1_hit_vl2_rr1.wav  [vc]
-  snare_darbuka2.wav  <-  Membranophones/Struck Membranophones/Darbuka/Darbuka_3_hit_vl2_rr1.wav  [vc]
-  snare_slit.wav  <-  Idiophones/Struck Idiophones/Slit Drum/LogDrumHi_MedM_v2_rr1_Sum.wav  [vc]
-  hat_closed.wav  <-  Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v2_rr1_Mid.wav  [vc]
-  hat_open.wav  <-  Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitO_rr2_Mid.wav  [vc]
-  hat_shaker.wav  <-  Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerLowFaster_Up_rr1.wav  [vc]
-  perc_cowbell.wav  <-  Idiophones/Struck Idiophones/Cowbells/Cowbell2_Muted_v3_rr1_Mid.wav  [vc]
-  perc_bongo.wav  <-  Membranophones/Struck Membranophones/Bongos/BongoH_HitMuted1_v2_rr1_Mid.wav  [vc]
-  perc_slit.wav  <-  Idiophones/Struck Idiophones/Slit Drum/LogDrumLo_MedM_v2_rr1_Sum.wav  [vc]
-  glitch_tom.wav  <-  Membranophones/Struck Membranophones/Tom 1/Mallet/TomH_HitM_v4_rr1_Mid.wav  [vc]
-  fx_gong.wav  <-  Idiophones/Struck Idiophones/Gong 1/gong_f.wav  [vc]
+Each file is designed from layers (recorded hit + synthesized body/click) through the clan's
+character chain, then trimmed, faded and peak-normalised to -1 dBFS, 44.1 kHz 16-bit mono.
+
+  kick_frame.wav         <- vc Frame Drum + syn sub
+  kick_hard.wav          <- 808 BD2550 + syn sub
+  kick_sub.wav           <- 808 BD0075
+  snare_darbuka.wav      <- vc Darbuka
+  snare_darbuka2.wav     <- vc Darbuka + syn clap
+  snare_slit.wav         <- vc Slit Drum
+  hat_closed.wav         <- vc Hi-Hat
+  hat_open.wav           <- vc Hi-Hat
+  hat_shaker.wav         <- vc Shaker
+  perc_cowbell.wav       <- vc Cowbells
+  perc_bongo.wav         <- vc Bongos
+  perc_slit.wav          <- vc Slit Drum
+  glitch_tom.wav         <- vc Tom 1
+  fx_gong.wav            <- vc Gong

@@ -19,3 +19,4 @@ dist/
 node_modules/
 sugar.log
 qa-out/
+out/

@@ -28,9 +28,10 @@ const BANNED = [/danny carey/i, /\bmarshall\b/i, /\bmpc\b/i, /cozza frenzy/i];
         const tops = new Set([...nav.querySelectorAll('a,button')].filter(e => e.offsetParent).map(e => Math.round(e.getBoundingClientRect().top / 8)));
         navLines = tops.size;
       }
-      const g = document.getElementById('grid-track-0');
+      // Studio v2: the KICK row of the sequencer (16 steps by default)
+      const g = document.querySelector('[data-row="kick"] .cells');
       const seqCols = g ? getComputedStyle(g).gridTemplateColumns.split(' ').length : null;
-      const seqSection = g && g.closest('section');
+      const seqSection = g && g.closest('.st-card');
       return { brokenAnchors, pageLinks, navLines, seqCols, seqHeight: seqSection ? Math.round(seqSection.getBoundingClientRect().height) : null, text: document.body.innerText, title: document.title };
     });
     const banned = BANNED.filter(r => r.test(info.text)).map(String);
