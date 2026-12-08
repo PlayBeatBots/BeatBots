@@ -365,5 +365,121 @@
    "file": "obx_supersaw_72.wav",
    "root": 72
   }
+ ],
+ "pds_snapbass": [
+  {
+   "file": "pds_snapbass_36.wav",
+   "root": 36
+  },
+  {
+   "file": "pds_snapbass_48.wav",
+   "root": 48
+  }
+ ],
+ "pds_rounder": [
+  {
+   "file": "pds_rounder_36.wav",
+   "root": 36
+  },
+  {
+   "file": "pds_rounder_48.wav",
+   "root": 48
+  }
+ ],
+ "pds_rave": [
+  {
+   "file": "pds_rave_48.wav",
+   "root": 36
+  },
+  {
+   "file": "pds_rave_60.wav",
+   "root": 48
+  },
+  {
+   "file": "pds_rave_72.wav",
+   "root": 60
+  }
+ ],
+ "pds_brassy": [
+  {
+   "file": "pds_brassy_48.wav",
+   "root": 48
+  },
+  {
+   "file": "pds_brassy_60.wav",
+   "root": 60
+  },
+  {
+   "file": "pds_brassy_72.wav",
+   "root": 72
+  }
+ ],
+ "pds_bigjx": [
+  {
+   "file": "pds_bigjx_48.wav",
+   "root": 36
+  },
+  {
+   "file": "pds_bigjx_60.wav",
+   "root": 48
+  },
+  {
+   "file": "pds_bigjx_72.wav",
+   "root": 60
+  }
+ ],
+ "pds_dcopiano": [
+  {
+   "file": "pds_dcopiano_48.wav",
+   "root": 36
+  },
+  {
+   "file": "pds_dcopiano_60.wav",
+   "root": 48
+  },
+  {
+   "file": "pds_dcopiano_72.wav",
+   "root": 60
+  }
+ ],
+ "pds_mg1moog": [
+  {
+   "file": "pds_mg1moog_48.wav",
+   "root": 48
+  }
+ ],
+ "pds_wobble": [
+  {
+   "file": "pds_wobble_36.wav",
+   "root": 36
+  },
+  {
+   "file": "pds_wobble_48.wav",
+   "root": 48
+  }
+ ],
+ "pds_fatbass": [
+  {
+   "file": "pds_fatbass_36.wav",
+   "root": 24
+  },
+  {
+   "file": "pds_fatbass_48.wav",
+   "root": 36
+  }
+ ],
+ "pds_face": [
+  {
+   "file": "pds_face_36.wav",
+   "root": 36
+  },
+  {
+   "file": "pds_face_48.wav",
+   "root": 48
+  },
+  {
+   "file": "pds_face_60.wav",
+   "root": 60
+  }
  ]
 }

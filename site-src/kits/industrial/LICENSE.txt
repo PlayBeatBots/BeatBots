@@ -1,24 +1,26 @@
-BeatBots kit: Industrial Mecha — foundry drive kit (Sound Forge v2)
+BeatBots kit: Industrial Mecha — foundry drive kit (Sound Forge v3)
 
 Sources:
   [808] TR-808 sample set by Michael Fischer (1994, machines.hyperreal.org), distributed with no licensing restrictions; npm @fluid-music/tr-808 (ISC).
   [vc] Versilian Community Sample Library (VCSL) — CC0 1.0 Universal. https://github.com/sgossner/VCSL
   [syn] Synthesized by BeatBots tools/sound_forge.py — original, dedicated CC0.
+  [bb] Ben Burnes "2HTC Samples Vol 4" (percussion recorded by Mark Powers) — CC0 1.0 per the pack readme; via github.com/lavenderdotpet/CC0-Public-Domain-Sounds.
+  [ken] Kenney "Impact Sounds" (www.kenney.nl) — CC0 1.0; via github.com/lavenderdotpet/CC0-Public-Domain-Sounds.
 
 Each file is designed from layers (recorded hit + synthesized body/click) through the clan's
 character chain, then trimmed, faded and peak-normalised to -1 dBFS, 44.1 kHz 16-bit mono.
 
   kick_punch.wav         <- syn kick + 808 BD5025 + vc Anvil
-  kick_hard.wav          <- syn kick + 808 BD5010
+  kick_hard.wav          <- bb Between Snowfall and Spring - Kick Crunch + syn kick
   kick_sub.wav           <- syn sub kick
-  snare_crisp.wav        <- vc Snare Modern 1 + vc Anvil + syn noise
+  snare_crisp.wav        <- bb Trashland - Garbage Snare + vc Snare Modern 1 + ken impactMetal_heavy
   snare_clap.wav         <- vc Claps + syn clap
   snare_anvil.wav        <- vc Anvil + syn ring
   hat_closed.wav         <- syn 808-style hat + vc Hi-Hat
   hat_open.wav           <- vc Hi-Hat
   hat_shaker.wav         <- vc Shaker
-  perc_anvil.wav         <- vc Anvil + syn ring
+  perc_anvil.wav         <- vc Anvil + ken impactMetal_heavy + syn ring
   perc_brake.wav         <- vc Brake Drum
-  perc_brake2.wav        <- vc Brake Drum
+  perc_brake2.wav        <- ken impactPlate_heavy + vc Brake Drum
   glitch_tom.wav         <- vc Tom 1
-  fx_metal.wav           <- vc Anvil + syn ring
+  fx_metal.wav           <- ken impactBell_heavy + vc Anvil + syn ring

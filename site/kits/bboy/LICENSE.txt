@@ -1,20 +1,22 @@
-BeatBots kit: Intergalactic B-Boys — SP-grit boom-bap kit (Sound Forge v2)
+BeatBots kit: Intergalactic B-Boys — SP-grit boom-bap kit (Sound Forge v3)
 
 Sources:
   [808] TR-808 sample set by Michael Fischer (1994, machines.hyperreal.org), distributed with no licensing restrictions; npm @fluid-music/tr-808 (ISC).
   [vc] Versilian Community Sample Library (VCSL) — CC0 1.0 Universal. https://github.com/sgossner/VCSL
   [syn] Synthesized by BeatBots tools/sound_forge.py — original, dedicated CC0.
+  [bb] Ben Burnes "2HTC Samples Vol 4" (percussion recorded by Mark Powers) — CC0 1.0 per the pack readme; via github.com/lavenderdotpet/CC0-Public-Domain-Sounds.
+  [ken] Kenney "Impact Sounds" (www.kenney.nl) — CC0 1.0; via github.com/lavenderdotpet/CC0-Public-Domain-Sounds.
 
 Each file is designed from layers (recorded hit + synthesized body/click) through the clan's
 character chain, then trimmed, faded and peak-normalised to -1 dBFS, 44.1 kHz 16-bit mono.
 
-  kick_hard.wav          <- 808 BD/BD2510 + syn knock
+  kick_hard.wav          <- bb Project 56 - Chunky Kick + 808 BD/BD2510 + syn knock
   kick_punch.wav         <- vc Bass Drum 1 + syn knock
   kick_sub.wav           <- 808 BD/BD0075
-  snare_crisp.wav        <- vc Snare Modern 1 + 808 CP + syn noise
-  snare_clap.wav         <- vc Claps + syn clap
+  snare_crisp.wav        <- bb Triskaidekaphilia - Acoustic Snare + vc Snare Modern 1 + 808 CP
+  snare_clap.wav         <- bb Life Debt - Snappy Clap + vc Claps
   snare_rim.wav          <- 808 RS
-  hat_closed.wav         <- vc Hi-Hat + 808 CH
+  hat_closed.wav         <- bb Triple-C THICCC - Lil Hat + vc Hi-Hat + 808 CH
   hat_open.wav           <- vc Hi-Hat
   hat_shaker.wav         <- vc Shaker
   perc_cowbell.wav       <- 808 CB

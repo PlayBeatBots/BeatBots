@@ -57,14 +57,24 @@
   // the clan's own sounds come from its Beat Battle track; melodic tracks pick an instrument
   const CLAN_SONG = Object.fromEntries(PB.SONGS.map((s) => [s.clan, s]));
   const INSTRUMENTS = {
-    bass: { kit: 'Clan bass', '808': '808', ebass: 'Finger bass', dubbass: 'Dub bass', below: 'Deep mono', ignitor: 'Grit bass', reese: 'Reese', sub: 'Sub sine' },
-    chords: { kit: 'Clan keys', ep: 'E-piano', moon: 'Moon piano', lofi: 'Lo-fi piano', organ: 'Skank organ', piano: 'Upright piano', vibes: 'Vibes', obvibes: 'Synth vibes', stabs: 'Brass stabs', power: 'Power chords' },
-    pad: { kit: 'Clan pad', warmth: 'Warmth', glow: 'Morning glow', darkpad: 'Dark future', waste: 'Wasteland', fissures: 'Fissures', pad: 'Synth pad' },
-    lead: { kit: 'Clan lead', sawpluck: 'Saw pluck', formant: 'Formant lead', rocklead: 'Unison lead', supersaw: 'Super saw', horns: 'Horn section', stabs: 'Brass stabs', pluck: 'Pluck synth', siren: 'Dub siren', vibes: 'Vibes' },
+    bass: { kit: 'Clan bass', '808': '808', mg1moog: 'Moog bass', snapbass: 'Snap bass (JX)', rounder: 'Round bass (JX)', wobble: 'Wobble saw', fatbass: 'Fat bass (Tetra)', face: 'Destroyed (Tetra)', ebass: 'Finger bass', dubbass: 'Dub bass', below: 'Deep mono', ignitor: 'Grit bass', reese: 'Reese', sub: 'Sub sine' },
+    chords: { kit: 'Clan keys', ep: 'E-piano', dcopiano: 'DCO piano (JX)', brassy: 'Brassy (JX)', rave: 'Rave stab (JX)', moon: 'Moon piano', lofi: 'Lo-fi piano', organ: 'Skank organ', piano: 'Upright piano', vibes: 'Vibes', obvibes: 'Synth vibes', stabs: 'Brass stabs', power: 'Power chords' },
+    pad: { kit: 'Clan pad', bigjx: 'Big JX', warmth: 'Warmth', glow: 'Morning glow', darkpad: 'Dark future', waste: 'Wasteland', fissures: 'Fissures', pad: 'Synth pad' },
+    lead: { kit: 'Clan lead', sawpluck: 'Saw pluck', rave: 'Rave stab (JX)', brassy: 'Brassy (JX)', formant: 'Formant lead', rocklead: 'Unison lead', supersaw: 'Super saw', horns: 'Horn section', stabs: 'Brass stabs', pluck: 'Pluck synth', siren: 'Dub siren', vibes: 'Vibes' },
   };
   const INST_SPECS = {
     '808': { b: 'bboy/bass_808.wav', root: 31, g: 0.66 },
     ebass: { m: 'obx_ebass', mono: true, g: 0.8, rel: 0.08 },
+    mg1moog: { m: 'pds_mg1moog', mono: true, g: 0.8, rel: 0.08 },
+    snapbass: { m: 'pds_snapbass', mono: true, g: 0.7, rel: 0.08 },
+    rounder: { m: 'pds_rounder', mono: true, g: 0.75, rel: 0.1 },
+    wobble: { m: 'pds_wobble', mono: true, g: 0.7, rel: 0.1 },
+    fatbass: { m: 'pds_fatbass', mono: true, g: 0.62, rel: 0.06 },
+    face: { m: 'pds_face', mono: true, g: 0.55, rel: 0.06 },
+    dcopiano: { m: 'pds_dcopiano', g: 0.38, rev: 0.22, rel: 0.35 },
+    brassy: { m: 'pds_brassy', g: 0.42, rev: 0.2, rel: 0.12 },
+    rave: { m: 'pds_rave', g: 0.4, rev: 0.15, dly: 0.2, rel: 0.1 },
+    bigjx: { m: 'pds_bigjx', g: 0.5, rev: 0.3, rel: 0.8 },
     dubbass: { m: 'obx_dubbass', mono: true, g: 1.0, rel: 0.08 },
     below: { m: 'obx_below', mono: true, g: 0.62, rel: 0.1 },
     ignitor: { m: 'obx_ignitor', mono: true, g: 0.62, rel: 0.06 },

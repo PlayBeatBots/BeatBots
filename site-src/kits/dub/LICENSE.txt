@@ -1,18 +1,20 @@
-BeatBots kit: 140 Dub Operators — sound-system kit (Sound Forge v2)
+BeatBots kit: 140 Dub Operators — sound-system kit (Sound Forge v3)
 
 Sources:
   [808] TR-808 sample set by Michael Fischer (1994, machines.hyperreal.org), distributed with no licensing restrictions; npm @fluid-music/tr-808 (ISC).
   [vc] Versilian Community Sample Library (VCSL) — CC0 1.0 Universal. https://github.com/sgossner/VCSL
   [syn] Synthesized by BeatBots tools/sound_forge.py — original, dedicated CC0.
+  [bb] Ben Burnes "2HTC Samples Vol 4" (percussion recorded by Mark Powers) — CC0 1.0 per the pack readme; via github.com/lavenderdotpet/CC0-Public-Domain-Sounds.
+  [ken] Kenney "Impact Sounds" (www.kenney.nl) — CC0 1.0; via github.com/lavenderdotpet/CC0-Public-Domain-Sounds.
 
 Each file is designed from layers (recorded hit + synthesized body/click) through the clan's
 character chain, then trimmed, faded and peak-normalised to -1 dBFS, 44.1 kHz 16-bit mono.
 
   kick_punch.wav         <- syn sub kick + 808 BD/BD1050
-  kick_hard.wav          <- syn kick + 808 BD/BD2525
+  kick_hard.wav          <- bb Coding Vibes - Solid Kick + syn kick
   kick_sub.wav           <- syn sub
-  snare_crisp.wav        <- vc Rope-tension snare + syn snare
-  snare_clap.wav         <- 808 CP + syn clap + syn snare
+  snare_crisp.wav        <- bb Propagation - Resonant Snare + vc Rope-tension snare + syn snare
+  snare_clap.wav         <- bb Seafoam - Resonant Clap + 808 CP + syn snare
   snare_rim.wav          <- 808 RS
   hat_closed.wav         <- syn 808-style hat
   hat_open.wav           <- syn 808-style hat + 808 OH50

@@ -1,18 +1,20 @@
-BeatBots kit: Polyrhythmic Biomechs — ritual skins + sub kit (Sound Forge v2)
+BeatBots kit: Polyrhythmic Biomechs — ritual skins + sub kit (Sound Forge v3)
 
 Sources:
   [808] TR-808 sample set by Michael Fischer (1994, machines.hyperreal.org), distributed with no licensing restrictions; npm @fluid-music/tr-808 (ISC).
   [vc] Versilian Community Sample Library (VCSL) — CC0 1.0 Universal. https://github.com/sgossner/VCSL
   [syn] Synthesized by BeatBots tools/sound_forge.py — original, dedicated CC0.
+  [bb] Ben Burnes "2HTC Samples Vol 4" (percussion recorded by Mark Powers) — CC0 1.0 per the pack readme; via github.com/lavenderdotpet/CC0-Public-Domain-Sounds.
+  [ken] Kenney "Impact Sounds" (www.kenney.nl) — CC0 1.0; via github.com/lavenderdotpet/CC0-Public-Domain-Sounds.
 
 Each file is designed from layers (recorded hit + synthesized body/click) through the clan's
 character chain, then trimmed, faded and peak-normalised to -1 dBFS, 44.1 kHz 16-bit mono.
 
-  kick_frame.wav         <- vc Frame Drum + syn sub
+  kick_frame.wav         <- vc Frame Drum + bb Geode - Aura Kick + syn sub
   kick_hard.wav          <- 808 BD2550 + syn sub
   kick_sub.wav           <- 808 BD0075
   snare_darbuka.wav      <- vc Darbuka
-  snare_darbuka2.wav     <- vc Darbuka + syn clap
+  snare_darbuka2.wav     <- vc Darbuka + bb Geode - Aura Snare
   snare_slit.wav         <- vc Slit Drum
   hat_closed.wav         <- vc Hi-Hat
   hat_open.wav           <- vc Hi-Hat
@@ -20,5 +22,5 @@ character chain, then trimmed, faded and peak-normalised to -1 dBFS, 44.1 kHz 16
   perc_cowbell.wav       <- vc Cowbells
   perc_bongo.wav         <- vc Bongos
   perc_slit.wav          <- vc Slit Drum
-  glitch_tom.wav         <- vc Tom 1
+  glitch_tom.wav         <- bb Mineshaft Fairies - Machine Gun Kick + vc Tom 1
   fx_gong.wav            <- vc Gong

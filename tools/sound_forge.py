@@ -10,8 +10,13 @@ Sources (all redistributable, every output file is credited in its folder's LICE
   vc   Versilian Community Sample Library (VCSL), CC0 1.0      github.com/sgossner/VCSL
   obx  CC0 OB-Xf multisamples (renders of CC0 OB-Xf patches)    github.com/User1362/cc0-obxf-multisamples
   syn  synthesized here by this script (BeatBots original, CC0)
+  bb   Ben Burnes "2HTC Samples Vol 4" (percussion recorded by Mark Powers), CC0 — via
+       github.com/lavenderdotpet/CC0-Public-Domain-Sounds
+  ken  Kenney "Impact Sounds" (kenney.nl), CC0 — same repo
+  pds  Public-domain synth multisamples by Modular Samples (github.com/publicsamples: Roland JX-3P,
+       DSI Tetra, Concertmate MG1), released under the Unlicense — audio from each repo's release zip
 
-Usage: sound_forge.py <tr808 package dir> <vcsl checkout> <obx checkout> <site-src/kits>
+Usage: sound_forge.py <tr808 package dir> <vcsl checkout> <obx checkout> <site-src/kits> [<v3 sources dir>]
 File names stay the same as v1, so the game, kit.json and the Studio keep working.
 """
 import json
@@ -24,6 +29,8 @@ import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 
 T808, VCSL, OBX, OUT = sys.argv[1:5]
+V3 = sys.argv[5] if len(sys.argv) > 5 else os.path.join(os.path.dirname(OBX), 'v3')
+CC0S = os.path.join(V3, 'cc0-public-domain-sounds')
 SR = 44100
 MEL_SR = 32000  # melodic multisamples: synth content, smaller files
 rng = np.random.default_rng(5150)
@@ -62,6 +69,20 @@ V = {'clap': 'Idiophones/Struck Idiophones/Claps', 'cow': 'Idiophones/Struck Idi
 
 
 def vc(folder, name): return ('vc', os.path.join(VCSL, V[folder], name))
+
+
+def bb(name):
+    for d in ('BB_2HTC Samples Vol 4/Drums', 'BB_2HTC Samples Vol 4 Addendum/Drums', 'BB_2HTC Samples Vol 4/Weird'):
+        f = os.path.join(CC0S, d, name + '.wav')
+        if os.path.exists(f): return ('bb', f)
+    raise FileNotFoundError(name)
+
+
+def ken(name):
+    for d in ('kenney_impactsounds/Audio', 'sci-fi-sounds/Audio'):
+        f = os.path.join(CC0S, d, name + '.ogg')
+        if os.path.exists(f): return ('ken', f)
+    raise FileNotFoundError(name)
 
 
 _cache = {}
@@ -290,20 +311,20 @@ def recipe(clan, fname, kind, credits):
 
 
 # ---- B-BOYS: boom-bap, 92 bpm. Knocking kicks, cracking snares, dusty hats.
-@recipe('bboy', 'kick_hard.wav', 'kick', ['808 BD/BD2510', 'syn knock'])
-def _(): return mix((src(s808('BD/BD2510.WAV')), 0.75), (kick_synth(150, 52, 0.04, 0.5, 0.2, 0.7, 0.25), 0.8))
+@recipe('bboy', 'kick_hard.wav', 'kick', ['bb Project 56 - Chunky Kick', '808 BD/BD2510', 'syn knock'])
+def _(): return mix((src(bb('2024-01-03 Project 56 - Chunky Kick')), 0.7), (src(s808('BD/BD2510.WAV')), 0.45), (kick_synth(150, 52, 0.04, 0.5, 0.2, 0.5, 0.25), 0.6))
 @recipe('bboy', 'kick_punch.wav', 'kick', ['vc Bass Drum 1', 'syn knock'])
 def _(): return mix((src(vc('bd1', 'BDrumNew_hit_v7_rr1_Sum.wav')), 0.7), (kick_synth(130, 50, 0.05, 0.5, 0.22, 0.4), 0.7))
 @recipe('bboy', 'kick_sub.wav', 'kick_long', ['808 BD/BD0075'])
 def _(): return src(s808('BD/BD0075.WAV'))
-@recipe('bboy', 'snare_crisp.wav', 'snare', ['vc Snare Modern 1', '808 CP', 'syn noise'])
-def _(): return punch(mix((src(vc('snare', 'Snare2_HitSN_v7_rr1_Mid.wav')), 0.85), (src(s808('CP/CP.WAV')), 0.4, 0.003), (snare_synth(200, 0.3, 0.6, 0.09), 0.35)), 0.6)
-@recipe('bboy', 'snare_clap.wav', 'clap', ['vc Claps', 'syn clap'])
-def _(): return mix((src(vc('clap', 'Clap_rr1.wav')), 0.8), (clap_synth(), 0.5))
+@recipe('bboy', 'snare_crisp.wav', 'snare', ['bb Triskaidekaphilia - Acoustic Snare', 'vc Snare Modern 1', '808 CP'])
+def _(): return punch(mix((src(bb('2023-07-14 Triskaidekaphilia - Acoustic Snare')), 0.8), (src(vc('snare', 'Snare2_HitSN_v7_rr1_Mid.wav')), 0.5), (src(s808('CP/CP.WAV')), 0.3, 0.003)), 0.6)
+@recipe('bboy', 'snare_clap.wav', 'clap', ['bb Life Debt - Snappy Clap', 'vc Claps'])
+def _(): return mix((src(bb('2022-10-23 Life Debt - Snappy Clap')), 0.75), (src(vc('clap', 'Clap_rr1.wav')), 0.55))
 @recipe('bboy', 'snare_rim.wav', 'rim', ['808 RS'])
 def _(): return src(s808('RS/RS.WAV'))
-@recipe('bboy', 'hat_closed.wav', 'hat', ['vc Hi-Hat', '808 CH'])
-def _(): return mix((src(vc('hh', 'HiHat_HitC_v3_rr1_Mid.wav')), 0.7), (src(s808('CH/CH.WAV')), 0.45))
+@recipe('bboy', 'hat_closed.wav', 'hat', ['bb Triple-C THICCC - Lil Hat', 'vc Hi-Hat', '808 CH'])
+def _(): return mix((src(bb('2022-04-16 Triple-C THICCC - Lil Hat')), 0.6), (src(vc('hh', 'HiHat_HitC_v3_rr1_Mid.wav')), 0.5), (src(s808('CH/CH.WAV')), 0.3))
 @recipe('bboy', 'hat_open.wav', 'ohat', ['vc Hi-Hat'])
 def _(): return src(vc('hh', 'HiHat_HitO_rr1_Mid.wav'))
 @recipe('bboy', 'hat_shaker.wav', 'shaker', ['vc Shaker'])
@@ -322,14 +343,14 @@ def _(): return bass808(31, 2.2, 2.2)
 # ---- DUB OPERATORS: 140 sound-system. Deep clean sub kicks, huge snares, crisp synth hats.
 @recipe('dub', 'kick_punch.wav', 'kick_long', ['syn sub kick', '808 BD/BD1050'])
 def _(): return mix((kick_synth(120, 44, 0.06, 1.1, 0.42, 0.35, 0.05), 1.0), (src(s808('BD/BD1050.WAV')), 0.3))
-@recipe('dub', 'kick_hard.wav', 'kick', ['syn kick', '808 BD/BD2525'])
-def _(): return mix((kick_synth(170, 50, 0.035, 0.6, 0.24, 0.6, 0.1), 0.9), (src(s808('BD/BD2525.WAV')), 0.4))
+@recipe('dub', 'kick_hard.wav', 'kick', ['bb Coding Vibes - Solid Kick', 'syn kick'])
+def _(): return mix((src(bb('2023-12-06 Coding Vibes - Solid Kick')), 0.8), (kick_synth(170, 50, 0.035, 0.6, 0.24, 0.4, 0.1), 0.6))
 @recipe('dub', 'kick_sub.wav', 'kick_long', ['syn sub'])
 def _(): return kick_synth(90, 41, 0.08, 1.4, 0.6, 0.2, 0.0)
-@recipe('dub', 'snare_crisp.wav', 'snare', ['vc Rope-tension snare', 'syn snare'])
-def _(): return mix((src(vc('rope', 'Hi/RopeSnare_hi_sn_Main_vl3_rr1.wav')), 0.8), (snare_synth(170, 0.4, 0.7, 0.14), 0.5))
-@recipe('dub', 'snare_clap.wav', 'clap', ['808 CP', 'syn clap', 'syn snare'])
-def _(): return mix((src(s808('CP/CP.WAV')), 0.7), (clap_synth(0.6, 4, 0.011, 0.24), 0.6), (snare_synth(180, 0.4, 0.4, 0.12), 0.45))
+@recipe('dub', 'snare_crisp.wav', 'snare', ['bb Propagation - Resonant Snare', 'vc Rope-tension snare', 'syn snare'])
+def _(): return mix((src(bb('2023-01-04 Propagation - Resonant Snare')), 0.75), (src(vc('rope', 'Hi/RopeSnare_hi_sn_Main_vl3_rr1.wav')), 0.5), (snare_synth(170, 0.4, 0.7, 0.14), 0.3))
+@recipe('dub', 'snare_clap.wav', 'clap', ['bb Seafoam - Resonant Clap', '808 CP', 'syn snare'])
+def _(): return mix((src(bb('2023-10-15 Seafoam - Resonant Clap')), 0.7), (src(s808('CP/CP.WAV')), 0.5), (snare_synth(180, 0.4, 0.4, 0.12), 0.35))
 @recipe('dub', 'snare_rim.wav', 'rim', ['808 RS'])
 def _(): return src(s808('RS/RS.WAV'))
 @recipe('dub', 'hat_closed.wav', 'hat', ['syn 808-style hat'])
@@ -350,20 +371,20 @@ def _(): return src(s808('LT/LT75.WAV'))
 def _(): return bass808(31, 2.2, 1.2, 0.02)
 
 # ---- ALCHEMISTS: live-room soul. Real drums, tape warmth.
-@recipe('alchemist', 'kick_punch.wav', 'kick', ['vc Bass Drum 1', 'syn sub'])
-def _(): return mix((src(vc('bd1', 'BDrumNew_hit_v5_rr1_Sum.wav')), 0.9), (kick_synth(110, 50, 0.04, 0.45, 0.2, 0.0), 0.45))
+@recipe('alchemist', 'kick_punch.wav', 'kick', ['bb Cafe Sunset - Chunky Kick', 'vc Bass Drum 1', 'syn sub'])
+def _(): return mix((src(bb('2022-04-13 Cafe Sunset - Chunky Kick')), 0.75), (src(vc('bd1', 'BDrumNew_hit_v5_rr1_Sum.wav')), 0.55), (kick_synth(110, 50, 0.04, 0.45, 0.2, 0.0), 0.35))
 @recipe('alchemist', 'kick_hard.wav', 'kick', ['vc Bass Drum 2', '808 BD5010'])
 def _(): return mix((src(vc('bd2', 'bassdrum_hit_f.wav')), 0.8), (src(s808('BD/BD5010.WAV')), 0.4))
 @recipe('alchemist', 'kick_sub.wav', 'kick_long', ['808 BD0050'])
 def _(): return src(s808('BD/BD0050.WAV'))
-@recipe('alchemist', 'snare_crisp.wav', 'snare', ['vc Snare Modern 1'])
-def _(): return punch(mix((src(vc('snare', 'Snare2_HitNS_v5_rr1_Mid.wav')), 1.0), (src(vc('snare', 'Snare2_HitSN_v5_rr2_Mid.wav')), 0.5)), 0.35)
+@recipe('alchemist', 'snare_crisp.wav', 'snare', ['bb Cafe Sunset - Snare', 'vc Snare Modern 1'])
+def _(): return punch(mix((src(bb('2022-04-13 Cafe Sunset - Snare')), 0.8), (src(vc('snare', 'Snare2_HitNS_v5_rr1_Mid.wav')), 0.6)), 0.35)
 @recipe('alchemist', 'snare_clap.wav', 'clap', ['vc Claps'])
 def _(): return mix((src(vc('clap', 'Clap_rr3.wav')), 0.9), (src(vc('clap', 'Clap_rr1.wav')), 0.5, 0.004))
-@recipe('alchemist', 'snare_rim.wav', 'rim', ['vc Claves'])
-def _(): return src(vc('clv', 'Claves2_Hit_v2_rr1_Mid.wav'))
-@recipe('alchemist', 'hat_closed.wav', 'hat', ['vc Hi-Hat'])
-def _(): return src(vc('hh', 'HiHat_HitC_v3_rr1_Mid.wav'))
+@recipe('alchemist', 'snare_rim.wav', 'rim', ['bb Rim Snare', 'vc Claves'])
+def _(): return mix((src(bb("2022-06-29 I Have Opinions About Pizza, So Let's Talk About Them For the Next Thirty Minutes - Rim Snare")), 0.85), (src(vc('clv', 'Claves2_Hit_v2_rr1_Mid.wav')), 0.3))
+@recipe('alchemist', 'hat_closed.wav', 'hat', ['bb Tiny House Hands - Hat', 'vc Hi-Hat'])
+def _(): return mix((filt(src(bb('2022-05-04 Tiny House Hands - Hat')), 'hp', 400), 0.6), (src(vc('hh', 'HiHat_HitC_v3_rr1_Mid.wav')), 0.6))
 @recipe('alchemist', 'hat_open.wav', 'ohat', ['vc Hi-Hat'])
 def _(): return src(vc('hh', 'HiHat_HitO_rr1_Mid.wav'))
 @recipe('alchemist', 'hat_tamb.wav', 'shaker', ['vc Tambourine'])
@@ -380,12 +401,12 @@ def _(): return src(vc('tom', 'Mallet/TomH_HitM_v3_rr1_Mid.wav'))
 # ---- MECHA: foundry metal. Distorted kicks with a metal transient, clanging snares.
 @recipe('industrial', 'kick_punch.wav', 'kick', ['syn kick', '808 BD5025', 'vc Anvil'])
 def _(): return mix((kick_synth(220, 46, 0.03, 0.6, 0.24, 0.9, 0.3), 0.9), (src(s808('BD/BD5025.WAV')), 0.4), (filt(src(vc('anvil', 'Anvil_Hit1_v2_rr1_Mid.wav')), 'hp', 2000), 0.12))
-@recipe('industrial', 'kick_hard.wav', 'kick', ['syn kick', '808 BD5010'])
-def _(): return mix((kick_synth(260, 50, 0.025, 0.5, 0.18, 1.0, 0.4), 0.9), (src(s808('BD/BD5010.WAV')), 0.4))
+@recipe('industrial', 'kick_hard.wav', 'kick', ['bb Between Snowfall and Spring - Kick Crunch', 'syn kick'])
+def _(): return mix((src(bb('2022-02-23 Between Snowfall and Spring - Kick Crunch')), 0.8), (kick_synth(260, 50, 0.025, 0.5, 0.18, 0.8, 0.4), 0.6))
 @recipe('industrial', 'kick_sub.wav', 'kick_long', ['syn sub kick'])
 def _(): return kick_synth(140, 38, 0.06, 1.2, 0.5, 0.5, 0.2)
-@recipe('industrial', 'snare_crisp.wav', 'snare', ['vc Snare Modern 1', 'vc Anvil', 'syn noise'])
-def _(): return punch(mix((src(vc('snare', 'Snare2_HitSN_v6_rr1_Mid.wav')), 0.8), (src(vc('anvil', 'Anvil_Hit2_v3_rr1_Mid.wav')), 0.3), (snare_synth(220, 0.3, 0.9, 0.08), 0.4)), 0.7)
+@recipe('industrial', 'snare_crisp.wav', 'snare', ['bb Trashland - Garbage Snare', 'vc Snare Modern 1', 'ken impactMetal_heavy'])
+def _(): return punch(mix((src(bb('2022-03-31 Trashland - Garbage Snare')), 0.7), (src(vc('snare', 'Snare2_HitSN_v6_rr1_Mid.wav')), 0.55), (filt(src(ken('impactMetal_heavy_000')), 'hp', 500), 0.3)), 0.7)
 @recipe('industrial', 'snare_clap.wav', 'clap', ['vc Claps', 'syn clap'])
 def _(): return mix((src(vc('clap', 'Clap_rr5.wav')), 0.7), (clap_synth(0.4, 5, 0.009, 0.12, (1200, 4000)), 0.6))
 @recipe('industrial', 'snare_anvil.wav', 'rim', ['vc Anvil', 'syn ring'])
@@ -396,28 +417,28 @@ def _(): return mix((hat_808(0.07, 0.022, 1.3), 0.8), (src(vc('hh', 'HiHat_HitC_
 def _(): return src(vc('hh', 'HiHat_HitLoose_rr1_Mid.wav'))
 @recipe('industrial', 'hat_shaker.wav', 'shaker', ['vc Shaker'])
 def _(): return src(vc('shk', 'Mid_ShakerDouble_Down_rr1.wav'))
-@recipe('industrial', 'perc_anvil.wav', 'perc', ['vc Anvil', 'syn ring'])
-def _(): return mix((src(vc('anvil', 'Anvil_Hit2_v3_rr1_Mid.wav')), 0.9), (metal_ring(0.6), 0.25))
+@recipe('industrial', 'perc_anvil.wav', 'perc', ['vc Anvil', 'ken impactMetal_heavy', 'syn ring'])
+def _(): return mix((src(vc('anvil', 'Anvil_Hit2_v3_rr1_Mid.wav')), 0.8), (src(ken('impactMetal_heavy_000')), 0.5), (metal_ring(0.6), 0.2))
 @recipe('industrial', 'perc_brake.wav', 'perc', ['vc Brake Drum'])
 def _(): return src(vc('brake', 'BrakeDrum1_Hammer_v3_rr1_Mid.wav'))
-@recipe('industrial', 'perc_brake2.wav', 'perc', ['vc Brake Drum'])
-def _(): return src(vc('brake', 'BrakeDrum2_Hammer1_v2_rr1_Mid.wav'))
+@recipe('industrial', 'perc_brake2.wav', 'perc', ['ken impactPlate_heavy', 'vc Brake Drum'])
+def _(): return mix((src(ken('impactPlate_heavy_001')), 0.8), (src(vc('brake', 'BrakeDrum2_Hammer1_v2_rr1_Mid.wav')), 0.5))
 @recipe('industrial', 'glitch_tom.wav', 'tom', ['vc Tom 1'])
 def _(): return stutter(src(vc('tom', 'Stick/TomH_HitS_v4_rr1_Mid.wav')), 2, 22)
-@recipe('industrial', 'fx_metal.wav', 'fx', ['vc Anvil', 'syn ring'])
-def _(): return mix((src(vc('anvil', 'Anvil_Hit3_v3_rr1_Mid.wav')), 0.8), (metal_ring(2.0, (311, 743, 1301, 2213), 0.5), 0.35))
+@recipe('industrial', 'fx_metal.wav', 'fx', ['ken impactBell_heavy', 'vc Anvil', 'syn ring'])
+def _(): return mix((src(ken('impactBell_heavy_000')), 0.7), (src(vc('anvil', 'Anvil_Hit3_v3_rr1_Mid.wav')), 0.6), (metal_ring(2.0, (311, 743, 1301, 2213), 0.5), 0.25))
 
 # ---- BIOMECHS: ritual hand drums with a sub underneath, glitch ratchets.
-@recipe('biomech', 'kick_frame.wav', 'kick', ['vc Frame Drum', 'syn sub'])
-def _(): return mix((src(vc('frame', 'HDrumL_Hit_v3_rr1_Sum.wav')), 0.85), (kick_synth(100, 46, 0.05, 0.6, 0.26, 0.0), 0.6))
+@recipe('biomech', 'kick_frame.wav', 'kick', ['vc Frame Drum', 'bb Geode - Aura Kick', 'syn sub'])
+def _(): return mix((src(vc('frame', 'HDrumL_Hit_v3_rr1_Sum.wav')), 0.75), (src(bb('2022-10-08 Geode - Aura Kick')), 0.55), (kick_synth(100, 46, 0.05, 0.6, 0.26, 0.0), 0.5))
 @recipe('biomech', 'kick_hard.wav', 'kick_long', ['808 BD2550', 'syn sub'])
 def _(): return mix((src(s808('BD/BD2550.WAV')), 0.7), (kick_synth(120, 44, 0.05, 1.0, 0.4, 0.3), 0.6))
 @recipe('biomech', 'kick_sub.wav', 'kick_long', ['808 BD0075'])
 def _(): return src(s808('BD/BD0075.WAV'))
 @recipe('biomech', 'snare_darbuka.wav', 'snare', ['vc Darbuka'])
 def _(): return punch(src(vc('darb', 'Darbuka_1_hit_vl2_rr1.wav')), 0.4)
-@recipe('biomech', 'snare_darbuka2.wav', 'snare', ['vc Darbuka', 'syn clap'])
-def _(): return mix((src(vc('darb', 'Darbuka_3_hit_vl2_rr1.wav')), 0.9), (clap_synth(0.3, 3, 0.009, 0.08, (1500, 5000)), 0.25))
+@recipe('biomech', 'snare_darbuka2.wav', 'snare', ['vc Darbuka', 'bb Geode - Aura Snare'])
+def _(): return mix((src(vc('darb', 'Darbuka_3_hit_vl2_rr1.wav')), 0.8), (src(bb('2022-10-08 Geode - Aura Snare')), 0.5))
 @recipe('biomech', 'snare_slit.wav', 'rim', ['vc Slit Drum'])
 def _(): return src(vc('slit', 'LogDrumHi_MedM_v2_rr1_Sum.wav'))
 @recipe('biomech', 'hat_closed.wav', 'hat', ['vc Hi-Hat'])
@@ -432,8 +453,8 @@ def _(): return src(vc('cow', 'Cowbell2_Muted_v3_rr1_Mid.wav'))
 def _(): return src(vc('bongo', 'BongoH_HitMuted1_v2_rr1_Mid.wav'))
 @recipe('biomech', 'perc_slit.wav', 'perc', ['vc Slit Drum'])
 def _(): return src(vc('slit', 'LogDrumLo_MedM_v2_rr1_Sum.wav'))
-@recipe('biomech', 'glitch_tom.wav', 'tom', ['vc Tom 1'])
-def _(): return stutter(src(vc('tom', 'Mallet/TomH_HitM_v4_rr1_Mid.wav')), 3, 30)
+@recipe('biomech', 'glitch_tom.wav', 'tom', ['bb Mineshaft Fairies - Machine Gun Kick', 'vc Tom 1'])
+def _(): return mix((src(bb('2023-08-08 Mineshaft Fairies - Machine Gun Kick')), 0.7), (stutter(src(vc('tom', 'Mallet/TomH_HitM_v4_rr1_Mid.wav')), 3, 30), 0.5))
 @recipe('biomech', 'fx_gong.wav', 'gong', ['vc Gong'])
 def _(): return src(vc('gong', 'gong_f.wav'))
 
@@ -461,6 +482,18 @@ MELODIC = {
     'sawpluck': ('Plucks/Simple_Saw_Pluck', (48, 60, 72), 1.6, False),
     'supersaw': ('Leads/Super_Saw', (60, 72), 2.0, False),
 }
+
+
+PDS_PICKS = os.path.join(V3, 'picks.json')  # written by the fetch step: {id: {repo, zones: [[root, path]]}}
+PDS = {  # id -> (pick id, seconds, label)
+    'snapbass': ('jx_snapbass', 1.6), 'rounder': ('jx_rounder', 1.8), 'rave': ('jx_rave', 1.4),
+    'brassy': ('jx_brassy', 1.6), 'bigjx': ('jx_big', 2.6), 'dcopiano': ('jx_piano', 2.2),
+    'mg1moog': ('mg1_moog', 1.6), 'wobble': ('mg1_wobble', 1.8), 'fatbass': ('tetra_fat', 1.8), 'face': ('tetra_face', 1.8),
+}
+
+
+# Some patches sound an octave below their key label (16' footage); measured with HPS + YIN on the renders.
+ROOT_FIX = {'bigjx': -12, 'dcopiano': -12, 'fatbass': -12, 'rave': -12}
 
 
 def build_melodic(pads_dir):
@@ -491,6 +524,24 @@ def build_melodic(pads_dir):
             entries.append({'file': fn, 'root': z})
             credits.append(f'{fn}  <-  {folder}/{name}__{z}.flac  [obx]')
         manifest['obx_' + iid] = entries
+    picks = json.load(open(PDS_PICKS)) if os.path.exists(PDS_PICKS) else {}
+    for iid, (pid, secs) in PDS.items():
+        if pid not in picks: print('skip', iid); continue
+        repo = picks[pid]['repo']; entries = []
+        loaded = {int(z): load(os.path.join(V3, repo, p), MEL_SR) for z, p in picks[pid]['zones']}
+        zs = sorted(loaded); mid = loaded[zs[len(zs) // 2]]
+        g = 10 ** (-17 / 20) / (np.sqrt(np.mean(mid[: int(0.6 * MEL_SR)] ** 2)) or 1)
+        for z in zs:
+            x = loaded[z]; pk = np.max(np.abs(x))
+            on = np.nonzero(np.abs(x) > pk * 10 ** (-45 / 20))[0][0]
+            x = x[max(0, on - 16): max(0, on - 16) + int(secs * MEL_SR)] * g
+            f = int(0.3 * MEL_SR); x[-f:] *= np.linspace(1, 0, f) ** 2
+            if np.max(np.abs(x)) > 0.95: x *= 0.95 / np.max(np.abs(x))
+            fn = f'pds_{iid}_{z}.wav'
+            write(os.path.join(pads_dir, fn), x, MEL_SR)
+            entries.append({'file': fn, 'root': z + ROOT_FIX.get(iid, 0)})
+            credits.append(f'{fn}  <-  publicsamples/{repo} {p if False else os.path.basename(dict((int(a), b) for a, b in picks[pid]["zones"])[z])}  [pds]')
+        manifest['pds_' + iid] = entries
     json.dump(manifest, open(manifest_path, 'w'), indent=1)
     lic = os.path.join(pads_dir, 'LICENSE.txt')
     old = open(lic).read().split('\n\n# OB-Xf')[0] if os.path.exists(lic) else ''
@@ -498,6 +549,8 @@ def build_melodic(pads_dir):
                          'Source: CC0 OB-Xf multisamples, renders of CC0-declared OB-Xf patches — CC0 1.0 Universal.\n'
                          'https://github.com/User1362/cc0-obxf-multisamples (patch authors listed in its SOURCES.md)\n'
                          'Processed: onset-trimmed, shortened with fade, loudness-matched, 16-bit (32 kHz mono; pads 24 kHz stereo).\n\n'
+                         '\n# Public-domain synths (Sound Forge v3)\nSource: Modular Samples, github.com/publicsamples (Roland-JX-3P, DSI-Tetra, Misc-Synth-Samples),\n'
+                         'released into the public domain under the Unlicense. Processed the same way (32 kHz mono).\n\n'
                          + '\n'.join(credits) + '\n')
     return len(credits)
 
@@ -505,7 +558,9 @@ def build_melodic(pads_dir):
 # ------------------------------------------------------------------------------------------ main
 LIC = {'808': 'TR-808 sample set by Michael Fischer (1994, machines.hyperreal.org), distributed with no licensing restrictions; npm @fluid-music/tr-808 (ISC).',
        'vc': 'Versilian Community Sample Library (VCSL) — CC0 1.0 Universal. https://github.com/sgossner/VCSL',
-       'syn': 'Synthesized by BeatBots tools/sound_forge.py — original, dedicated CC0.'}
+       'syn': 'Synthesized by BeatBots tools/sound_forge.py — original, dedicated CC0.',
+       'bb': 'Ben Burnes "2HTC Samples Vol 4" (percussion recorded by Mark Powers) — CC0 1.0 per the pack readme; via github.com/lavenderdotpet/CC0-Public-Domain-Sounds.',
+       'ken': 'Kenney "Impact Sounds" (www.kenney.nl) — CC0 1.0; via github.com/lavenderdotpet/CC0-Public-Domain-Sounds.'}
 NAMES = {'bboy': 'Intergalactic B-Boys — SP-grit boom-bap kit', 'dub': '140 Dub Operators — sound-system kit',
          'alchemist': 'Electro-Soul Alchemists — live-room tape kit', 'industrial': 'Industrial Mecha — foundry drive kit',
          'biomech': 'Polyrhythmic Biomechs — ritual skins + sub kit'}
@@ -523,7 +578,7 @@ def main():
             lines.append(f'  {fname:22s} <- ' + ' + '.join(credits))
             report[f'{clan}/{fname}'] = round(len(x) / SR, 2)
         open(os.path.join(folder, 'LICENSE.txt'), 'w').write(
-            f'BeatBots kit: {NAMES[clan]} (Sound Forge v2)\n\nSources:\n' + '\n'.join(f'  [{k}] {v}' for k, v in LIC.items()) +
+            f'BeatBots kit: {NAMES[clan]} (Sound Forge v3)\n\nSources:\n' + '\n'.join(f'  [{k}] {v}' for k, v in LIC.items()) +
             '\n\nEach file is designed from layers (recorded hit + synthesized body/click) through the clan\'s\n'
             'character chain, then trimmed, faded and peak-normalised to -1 dBFS, 44.1 kHz 16-bit mono.\n\n' + '\n'.join(lines) + '\n')
     n = build_melodic(os.path.join(OUT, 'pads'))

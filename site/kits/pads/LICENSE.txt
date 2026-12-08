@@ -37,6 +37,11 @@ Source: CC0 OB-Xf multisamples, renders of CC0-declared OB-Xf patches — CC0 1.
 https://github.com/User1362/cc0-obxf-multisamples (patch authors listed in its SOURCES.md)
 Processed: onset-trimmed, shortened with fade, loudness-matched, 16-bit (32 kHz mono; pads 24 kHz stereo).
 
+
+# Public-domain synths (Sound Forge v3)
+Source: Modular Samples, github.com/publicsamples (Roland-JX-3P, DSI-Tetra, Misc-Synth-Samples),
+released into the public domain under the Unlicense. Processed the same way (32 kHz mono).
+
 obx_ep_48.wav  <-  Keys/E_Piano_1/E_Piano_1__48.flac  [obx]
 obx_ep_60.wav  <-  Keys/E_Piano_1/E_Piano_1__60.flac  [obx]
 obx_ep_72.wav  <-  Keys/E_Piano_1/E_Piano_1__72.flac  [obx]
@@ -91,3 +96,27 @@ obx_sawpluck_60.wav  <-  Plucks/Simple_Saw_Pluck/Simple_Saw_Pluck__60.flac  [obx
 obx_sawpluck_72.wav  <-  Plucks/Simple_Saw_Pluck/Simple_Saw_Pluck__72.flac  [obx]
 obx_supersaw_60.wav  <-  Leads/Super_Saw/Super_Saw__60.flac  [obx]
 obx_supersaw_72.wav  <-  Leads/Super_Saw/Super_Saw__72.flac  [obx]
+pds_snapbass_36.wav  <-  publicsamples/Roland-JX-3P 36C1-8H0E.aif  [pds]
+pds_snapbass_48.wav  <-  publicsamples/Roland-JX-3P 48C2-60YN.aif  [pds]
+pds_rounder_36.wav  <-  publicsamples/Roland-JX-3P 37C1-RFIZ.aif  [pds]
+pds_rounder_48.wav  <-  publicsamples/Roland-JX-3P 49C2-SY92.aif  [pds]
+pds_rave_48.wav  <-  publicsamples/Roland-JX-3P 0-8Y47.aif  [pds]
+pds_rave_60.wav  <-  publicsamples/Roland-JX-3P 0-GGIN.aif  [pds]
+pds_rave_72.wav  <-  publicsamples/Roland-JX-3P 0-CIGY.aif  [pds]
+pds_brassy_48.wav  <-  publicsamples/Roland-JX-3P 0-CGYY.aif  [pds]
+pds_brassy_60.wav  <-  publicsamples/Roland-JX-3P 0-AJTZ.aif  [pds]
+pds_brassy_72.wav  <-  publicsamples/Roland-JX-3P 0-7A0C.aif  [pds]
+pds_bigjx_48.wav  <-  publicsamples/Roland-JX-3P 48C2-C4AM.aif  [pds]
+pds_bigjx_60.wav  <-  publicsamples/Roland-JX-3P 60C3-G6EO.aif  [pds]
+pds_bigjx_72.wav  <-  publicsamples/Roland-JX-3P 72C4-U583.aif  [pds]
+pds_dcopiano_48.wav  <-  publicsamples/Roland-JX-3P 0-KBC2.aif  [pds]
+pds_dcopiano_60.wav  <-  publicsamples/Roland-JX-3P 0-F54Y.aif  [pds]
+pds_dcopiano_72.wav  <-  publicsamples/Roland-JX-3P 0-FS89.aif  [pds]
+pds_mg1moog_48.wav  <-  publicsamples/misc-synth-samples 20091102193752_c27f0000.wav  [pds]
+pds_wobble_36.wav  <-  publicsamples/misc-synth-samples 20091102222934_c17f0000.wav  [pds]
+pds_wobble_48.wav  <-  publicsamples/misc-synth-samples 20091102223246_c27f0000.wav  [pds]
+pds_fatbass_36.wav  <-  publicsamples/DSI-Tetra Fat Bastard-36-127.wav  [pds]
+pds_fatbass_48.wav  <-  publicsamples/DSI-Tetra Fat Bastard-48-127.wav  [pds]
+pds_face_36.wav  <-  publicsamples/DSI-Tetra Destroyed Face-36-107.wav  [pds]
+pds_face_48.wav  <-  publicsamples/DSI-Tetra Destroyed Face-48-107.wav  [pds]
+pds_face_60.wav  <-  publicsamples/DSI-Tetra Destroyed Face-60-107.wav  [pds]

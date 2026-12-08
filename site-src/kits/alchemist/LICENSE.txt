@@ -1,20 +1,22 @@
-BeatBots kit: Electro-Soul Alchemists — live-room tape kit (Sound Forge v2)
+BeatBots kit: Electro-Soul Alchemists — live-room tape kit (Sound Forge v3)
 
 Sources:
   [808] TR-808 sample set by Michael Fischer (1994, machines.hyperreal.org), distributed with no licensing restrictions; npm @fluid-music/tr-808 (ISC).
   [vc] Versilian Community Sample Library (VCSL) — CC0 1.0 Universal. https://github.com/sgossner/VCSL
   [syn] Synthesized by BeatBots tools/sound_forge.py — original, dedicated CC0.
+  [bb] Ben Burnes "2HTC Samples Vol 4" (percussion recorded by Mark Powers) — CC0 1.0 per the pack readme; via github.com/lavenderdotpet/CC0-Public-Domain-Sounds.
+  [ken] Kenney "Impact Sounds" (www.kenney.nl) — CC0 1.0; via github.com/lavenderdotpet/CC0-Public-Domain-Sounds.
 
 Each file is designed from layers (recorded hit + synthesized body/click) through the clan's
 character chain, then trimmed, faded and peak-normalised to -1 dBFS, 44.1 kHz 16-bit mono.
 
-  kick_punch.wav         <- vc Bass Drum 1 + syn sub
+  kick_punch.wav         <- bb Cafe Sunset - Chunky Kick + vc Bass Drum 1 + syn sub
   kick_hard.wav          <- vc Bass Drum 2 + 808 BD5010
   kick_sub.wav           <- 808 BD0050
-  snare_crisp.wav        <- vc Snare Modern 1
+  snare_crisp.wav        <- bb Cafe Sunset - Snare + vc Snare Modern 1
   snare_clap.wav         <- vc Claps
-  snare_rim.wav          <- vc Claves
-  hat_closed.wav         <- vc Hi-Hat
+  snare_rim.wav          <- bb Rim Snare + vc Claves
+  hat_closed.wav         <- bb Tiny House Hands - Hat + vc Hi-Hat
   hat_open.wav           <- vc Hi-Hat
   hat_tamb.wav           <- vc Tambourine
   perc_cowbell.wav       <- vc Cowbells

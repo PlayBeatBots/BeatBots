@@ -160,7 +160,7 @@
         horn: { m: 'obx_horns', g: 0.55, rev: 0.25, rel: 0.12 },
         crash: { s: 'pads/crash_short.wav', g: 0.3, rev: 0.15 },
         keys: { m: 'obx_moon', g: 0.4, rev: 0.28, rel: 0.45 },
-        bass: { m: 'obx_ebass', mono: true, g: 0.8, rel: 0.08 },
+        bass: { m: 'pds_mg1moog', mono: true, g: 0.8, rel: 0.08 },
       },
       pads: {
         hat: { label: 'HAT', inst: 'hat' }, shk: { label: 'TAMB', inst: 'shk' },
@@ -207,7 +207,7 @@
         impact: { s: 'pads/timpani.wav', g: 0.62, rev: 0.25 },
         crash: { s: 'pads/crash.wav', g: 0.3, rev: 0.12 },
         power: { syn: 'power', g: 0.2, rev: 0.12 },
-        bass: { m: 'obx_ignitor', mono: true, g: 0.62, rel: 0.06 },
+        bass: { m: 'pds_fatbass', mono: true, g: 0.62, rel: 0.06 },
       },
       pads: {
         hat: { label: 'HAT', inst: 'hat' }, shk: { label: 'BRAKE', inst: 'shk' },
@@ -254,7 +254,7 @@
         gong: { s: 'biomech/fx_gong.wav', g: 0.42, rev: 0.3, dur: 2.6 },
         crash: { s: 'pads/timpani.wav', g: 0.55, rev: 0.3 },
         keys: { m: 'vibes', g: 0.27, rev: 0.35, dly: 0.18, rel: 0.4 },
-        bass: { m: 'obx_below', mono: true, g: 0.62, rel: 0.1 },
+        bass: { m: 'pds_snapbass', mono: true, g: 0.7, rel: 0.08 },
       },
       pads: {
         hat: { label: 'HAT', inst: 'hat' }, shk: { label: 'BONGO', inst: 'shk' },
